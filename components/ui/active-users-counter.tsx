@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Users } from "lucide-react"
 import { useAuth } from "@/components/auth-provider"
+import { isErpAdmin } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 interface ActiveUsersCounterProps {
@@ -100,7 +101,7 @@ export function ActiveUsersCounter({ className = "" }: ActiveUsersCounterProps) 
     }, 60000)
     const countInterval = setInterval(() => {
       if (document.visibilityState !== "visible") return
-      void fetchActiveUsers()
+      if (isErpAdmin(user?.role)) void fetchActiveUsers()
     }, 45000)
     return () => {
       clearInterval(activityInterval)
@@ -142,6 +143,10 @@ export function ActiveUsersCounter({ className = "" }: ActiveUsersCounterProps) 
     const minutes = Math.floor(seconds / 60)
     if (minutes < 60) return `${minutes}m`
     return `${Math.floor(minutes / 60)}h`
+  }
+
+  if (!isErpAdmin(user?.role)) {
+    return null
   }
 
   if (isLoading) {

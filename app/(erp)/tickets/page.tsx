@@ -51,38 +51,34 @@ export default function TicketsPage() {
   return (
     <>
       <Topbar title="After Sale" description="Service cases, battery custody, and CRM leads" />
-      <div className="flex-1 overflow-auto bg-[hsl(var(--background))]">
-        <div className="p-4 max-w-7xl mx-auto">
-          <div className="mb-5 rounded-2xl border border-[hsl(var(--border))] bg-gradient-to-br from-[#1a9f9a]/10 via-[hsl(var(--card))] to-[hsl(var(--card))] px-4 py-4 sm:px-5 sm:py-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1a9f9a]">
-              Voltrix service desk
-            </p>
-            <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[hsl(var(--foreground))]">
-              After Sale
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[hsl(var(--muted-foreground))] max-w-xl">
-              Open cases for customer issues, log batteries that come in for service, and release them when work is done.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 border-b border-[hsl(var(--border))] mb-4 overflow-x-auto scrollbar-none">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`px-3 py-2.5 text-xs font-medium transition-colors relative cursor-pointer shrink-0 ${
-                  tab === t.id
-                    ? "text-[hsl(var(--foreground))]"
-                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-                }`}
-              >
-                {t.label}
-                {tab === t.id && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1faca6]" />
-                )}
-              </button>
-            ))}
+      <div className="flex-1 overflow-auto bg-[#f5f5f7] dark:bg-[hsl(var(--background))]">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold tracking-tight text-[#86868b]">Voltrix</p>
+              <h1 className="text-[28px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] leading-tight">
+                After Sale
+              </h1>
+              <p className="mt-1 text-[13px] text-[#86868b] max-w-xl">
+                Cases, battery in/out, and leads — in one place.
+              </p>
+            </div>
+            <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5 self-start">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer transition-all ${
+                    tab === t.id
+                      ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                      : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {tab === "cases" && <TicketsManager />}

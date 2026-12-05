@@ -1334,55 +1334,61 @@ export function HrmManager() {
 
   const slipFigures = showSalarySlip && viewMember ? resolveSalarySlipFigures(viewMember) : null
 
+  const pillBtn =
+    "h-8 px-3 rounded-full text-[12px] font-semibold cursor-pointer inline-flex items-center gap-1.5 bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-[hsl(var(--foreground))] hover:bg-[#e8e8ed] dark:hover:bg-white/15 border-0"
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">Staff</h2>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-semibold tracking-tight text-[#86868b]">HRM</p>
+          <h2 className="text-[28px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] leading-tight">
+            Staff
+          </h2>
+        </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {staff.length > 0 && (
             <>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 px-2.5 text-[11px] gap-1 cursor-pointer"
-                onClick={() => openMakeSalaries(payrollMonth)}
-              >
+              <button type="button" className={pillBtn} onClick={() => openMakeSalaries(payrollMonth)}>
                 Make Salaries
-              </Button>
-              <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px] cursor-pointer" onClick={() => setShowPayrollHistory(true)}>
+              </button>
+              <button type="button" className={pillBtn} onClick={() => setShowPayrollHistory(true)}>
                 History
-              </Button>
+              </button>
               <CrmExcelExportButton
                 onExport={exportStaffExcel}
                 exporting={exportingStaff}
                 label="Export"
-                className="h-7 px-2.5 text-[11px] gap-1"
+                className="h-8 px-3 text-[12px] rounded-full gap-1.5"
               />
             </>
           )}
-          <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px] gap-1 cursor-pointer" onClick={() => setShowForm(true)}>
-            <Plus className="h-3 w-3" /> New Staff
-          </Button>
+          <button
+            type="button"
+            className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] cursor-pointer"
+            onClick={() => setShowForm(true)}
+          >
+            <Plus className="h-3.5 w-3.5" /> New Staff
+          </button>
         </div>
       </div>
 
       {staff.length > 0 && (
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[11px] border border-[hsl(var(--border))] px-3 py-2">
-          <span className="text-[hsl(var(--muted-foreground))]">Total <span className="tabular-nums font-medium text-[hsl(var(--foreground))]">{staff.length}</span></span>
-          <span className="text-[hsl(var(--muted-foreground))]">Active <span className="tabular-nums font-medium text-[hsl(var(--foreground))]">{activeCount}</span></span>
-          <span className="text-[hsl(var(--muted-foreground))]">Inactive <span className="tabular-nums font-medium text-[hsl(var(--foreground))]">{staff.length - activeCount}</span></span>
-          <span className="text-[hsl(var(--muted-foreground))]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-3.5 py-2.5 text-[12px]">
+          <span className="text-[#86868b]">Total <span className="tabular-nums font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{staff.length}</span></span>
+          <span className="text-[#86868b]">Active <span className="tabular-nums font-semibold text-[#34c759]">{activeCount}</span></span>
+          <span className="text-[#86868b]">Inactive <span className="tabular-nums font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{staff.length - activeCount}</span></span>
+          <span className="text-[#86868b]">
             Payroll · {monthLabel(payrollMonth)}{" "}
-            <span className="tabular-nums font-medium text-[hsl(var(--foreground))]">
+            <span className="tabular-nums font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
               {monthPaidSlips[0]?.currency || activeStaff[0]?.currency || "PKR"} {monthPaidTotal.toLocaleString()}
             </span>
           </span>
-          <span className="text-[hsl(var(--muted-foreground))]">
+          <span className="text-[#86868b]">
             <button
               type="button"
               onClick={() => setFilterPay(filterPay === "paid" ? "All" : "paid")}
-              className="hover:underline cursor-pointer"
+              className="hover:text-[#007aff] cursor-pointer"
             >
               Paid {monthPaidCount}
             </button>
@@ -1390,7 +1396,7 @@ export function HrmManager() {
             <button
               type="button"
               onClick={() => setFilterPay(filterPay === "unpaid" ? "All" : "unpaid")}
-              className="hover:underline cursor-pointer"
+              className="hover:text-[#007aff] cursor-pointer"
             >
               Unpaid {monthUnpaidCount}
             </button>
@@ -1404,38 +1410,35 @@ export function HrmManager() {
                 setPayrollMonth(e.target.value)
                 setFilterPay("All")
               }}
-              className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-[11px] focus:outline-none"
+              className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none"
             />
             <button
               type="button"
-              className="h-7 px-2 text-[11px] border border-[hsl(var(--border))] inline-flex items-center gap-1 cursor-pointer"
+              className={`${pillBtn} ${filterOpen ? "bg-[#e8e8ed]" : ""}`}
               onClick={() => setFilterOpen((o) => !o)}
             >
               Filter
               <ChevronDown className={`h-3 w-3 transition-transform ${filterOpen ? "rotate-180" : ""}`} />
             </button>
-            {(search || filterDept !== "All" || filterStatus !== "All" || filterPay !== "All") && (
-              <span className="text-[11px] text-[hsl(var(--muted-foreground))]">on</span>
-            )}
           </div>
         </div>
       )}
 
       {staff.length > 0 && filterOpen && (
-        <div className="flex flex-wrap gap-2 items-center border border-[hsl(var(--border))] px-2 py-2">
+        <div className="flex flex-wrap gap-2 items-center rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-2.5 py-2">
           <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#86868b]" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search name, role, email..."
-              className="w-full h-7 border border-[hsl(var(--border))] bg-transparent pl-7 pr-2 text-[11px] focus:outline-none"
+              className="w-full h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 pl-9 pr-3 text-[12px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
             />
           </div>
           <select
             value={filterDept}
             onChange={e => setFilterDept(e.target.value)}
-            className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-[11px] focus:outline-none"
+            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
           >
             <option value="All">All departments</option>
             {DEPARTMENTS.map(d => <option key={d}>{d}</option>)}
@@ -1443,7 +1446,7 @@ export function HrmManager() {
           <select
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value)}
-            className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-[11px] focus:outline-none"
+            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
           >
             <option value="All">All status</option>
             <option value="active">Active</option>
@@ -1452,7 +1455,7 @@ export function HrmManager() {
           <select
             value={filterPay}
             onChange={e => setFilterPay(e.target.value as "All" | "paid" | "unpaid")}
-            className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-[11px] focus:outline-none"
+            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
             title={`Pay status for ${monthLabel(payrollMonth)}`}
           >
             <option value="All">All pay ({monthLabel(payrollMonth)})</option>
@@ -1463,7 +1466,7 @@ export function HrmManager() {
             <button
               type="button"
               onClick={() => { setSearch(""); setFilterDept("All"); setFilterStatus("All"); setFilterPay("All") }}
-              className="h-7 px-2 text-[11px] text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))] cursor-pointer"
+              className="h-8 px-3 text-[12px] rounded-full text-[#86868b] hover:bg-[#f5f5f7] cursor-pointer"
             >
               Clear
             </button>
@@ -1472,32 +1475,36 @@ export function HrmManager() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-sm text-[hsl(var(--muted-foreground))]">Loading...</div>
+        <div className="text-center py-12 text-[13px] text-[#86868b]">Loading...</div>
       ) : staff.length === 0 ? (
-        <div className="text-center py-12 border border-[hsl(var(--border))]">
-          <p className="text-sm font-medium text-[hsl(var(--foreground))]">No staff yet</p>
-          <Button size="sm" variant="outline" className="h-7 mt-3 text-[11px] gap-1" onClick={() => setShowForm(true)}>
-            <Plus className="h-3 w-3" /> New Staff
-          </Button>
+        <div className="text-center py-16 rounded-[18px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))]">
+          <p className="text-[15px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">No staff yet</p>
+          <button
+            type="button"
+            className="h-8 mt-3 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] cursor-pointer"
+            onClick={() => setShowForm(true)}
+          >
+            <Plus className="h-3.5 w-3.5" /> New Staff
+          </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-10 text-xs text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))]">
+        <div className="text-center py-10 text-[12px] text-[#86868b] rounded-[16px] border border-black/[0.06] bg-white">
           No staff match your filters.
         </div>
       ) : (
-        <div className="border border-[hsl(var(--border))] overflow-hidden">
+        <div className="rounded-[18px] border border-black/[0.06] overflow-hidden bg-white dark:bg-[hsl(var(--card))]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-[12px] border-collapse">
+            <table className="w-full min-w-[780px] text-[12px]">
               <thead>
-                <tr className="border-b border-[hsl(var(--border))] text-left">
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Staff</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Department</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Status</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Pay</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Points</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Contact</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))] text-right">Salary</th>
-                  <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))] text-right">Actions</th>
+                <tr className="bg-[#fafafa] dark:bg-white/5 border-b border-black/[0.05]">
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Staff</th>
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Department</th>
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Status</th>
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Pay</th>
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Points</th>
+                  <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Contact</th>
+                  <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Salary</th>
+                  <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1505,56 +1512,66 @@ export function HrmManager() {
                   <tr
                     key={s.id}
                     onClick={() => setViewMember(s)}
-                    className="border-b border-[hsl(var(--border))] last:border-b-0 hover:bg-[hsl(var(--muted))]/20 cursor-pointer"
+                    className="border-b border-black/[0.04] last:border-0 hover:bg-[#f5f5f7] dark:hover:bg-white/5 cursor-pointer"
                   >
-                    <td className="px-2 py-1.5">
-                      <p className="font-medium truncate">{s.name}</p>
-                      <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">{s.role}</p>
+                    <td className="px-3 py-2.5">
+                      <p className="font-semibold truncate text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{s.name}</p>
+                      <p className="text-[11px] text-[#86868b] truncate">{s.role}</p>
                     </td>
-                    <td className="px-2 py-1.5 whitespace-nowrap">{s.department}</td>
-                    <td className="px-2 py-1.5 capitalize">{s.status}</td>
-                    <td className="px-2 py-1.5">{monthPaidStaffIds.has(s.id) ? "Paid" : "Unpaid"}</td>
-                    <td className="px-2 py-1.5">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{s.department}</td>
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold capitalize ${
+                        s.status === "active" ? "bg-[#34c759]/15 text-[#248a3d]" : "bg-black/[0.06] text-[#6e6e73]"
+                      }`}>
+                        {s.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${
+                        monthPaidStaffIds.has(s.id) ? "bg-[#34c759]/15 text-[#248a3d]" : "bg-[#ff9f0a]/15 text-[#c77d0a]"
+                      }`}>
+                        {monthPaidStaffIds.has(s.id) ? "Paid" : "Unpaid"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5">
                       <PointsBar points={s.points || 100} />
                     </td>
-                    <td className="px-2 py-1.5 min-w-[140px]">
-                      <p className="truncate max-w-[180px]">{s.email || "—"}</p>
-                      <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">{s.phone || "—"}</p>
+                    <td className="px-3 py-2.5 min-w-[140px]">
+                      <p className="truncate max-w-[180px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{s.email || "—"}</p>
+                      <p className="text-[11px] text-[#86868b] truncate">{s.phone || "—"}</p>
                     </td>
-                    <td className="px-2 py-1.5 text-right whitespace-nowrap tabular-nums">
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                       {s.salary > 0 ? (
                         <>
-                          <p>{s.currency} {s.salary.toLocaleString()}</p>
+                          <p className="font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{s.currency} {s.salary.toLocaleString()}</p>
                           {(advanceByStaff[s.id] || 0) > 0 && (
-                            <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+                            <p className="text-[10px] text-[#86868b]">
                               Adv. {(advanceByStaff[s.id] || 0).toLocaleString()}
                             </p>
                           )}
                         </>
                       ) : (
-                        <p className="text-[hsl(var(--muted-foreground))]">—</p>
+                        <p className="text-[#86868b]">—</p>
                       )}
                     </td>
-                    <td className="px-2 py-1.5">
+                    <td className="px-3 py-2.5">
                       <div className="flex items-center justify-end gap-0.5">
-                        <Button
-                          size="icon"
-                          variant="ghost"
+                        <button
+                          type="button"
                           title="View"
-                          className="h-7 w-7 text-[hsl(var(--muted-foreground))]"
+                          className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] hover:text-[#1d1d1f] cursor-pointer"
                           onClick={e => { e.stopPropagation(); setViewMember(s) }}
                         >
                           <Eye className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
+                        </button>
+                        <button
+                          type="button"
                           title="Delete"
-                          className="h-7 w-7 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                          className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-[#ff3b30]/10 hover:text-[#ff3b30] cursor-pointer"
                           onClick={e => { e.stopPropagation(); handleDelete(s.id) }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        </button>
                       </div>
                     </td>
                   </tr>

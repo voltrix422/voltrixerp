@@ -414,11 +414,11 @@ export function AfterSaleItemPanel({
         <div>
           {!compact && (
             <>
-              <h2 className="text-lg font-semibold tracking-tight text-[hsl(var(--foreground))]">
-                Item In / Item Out
+              <h2 className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                Item In / Out
               </h2>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                Log batteries that arrive for after-sale service, then release them when work is done.
+              <p className="text-[12px] text-[#86868b] mt-0.5">
+                Log batteries that arrive for service, then release them when work is done.
               </p>
             </>
           )}
@@ -429,48 +429,48 @@ export function AfterSaleItemPanel({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            className="h-8 gap-1.5 bg-[#1a9f9a] hover:bg-[#158a85] text-white"
+          <button
+            type="button"
+            className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] cursor-pointer"
             onClick={() => setShowIn(true)}
           >
             <ArrowDownToLine className="h-3.5 w-3.5" /> Item In
-          </Button>
+          </button>
         </div>
       </div>
 
       {!compact && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))]">Held now</p>
-            <p className="text-xl font-semibold tabular-nums text-[hsl(var(--foreground))]">{held.length}</p>
+          <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-3.5 py-3">
+            <p className="text-[11px] font-medium text-[#86868b]">Held now</p>
+            <p className="text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-1 text-[#ff9f0a]">{held.length}</p>
           </div>
-          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2.5">
-            <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))]">Item In</p>
-            <p className="text-xl font-semibold tabular-nums text-[hsl(var(--foreground))]">
+          <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-3.5 py-3">
+            <p className="text-[11px] font-medium text-[#86868b]">Item In</p>
+            <p className="text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-1 text-[#34c759]">
               {rows.filter((r) => r.movementType === "in").length}
             </p>
           </div>
-          <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2.5 col-span-2 sm:col-span-1">
-            <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))]">Item Out</p>
-            <p className="text-xl font-semibold tabular-nums text-[hsl(var(--foreground))]">
+          <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-3.5 py-3 col-span-2 sm:col-span-1">
+            <p className="text-[11px] font-medium text-[#86868b]">Item Out</p>
+            <p className="text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-1 text-[#007aff]">
               {rows.filter((r) => r.movementType === "out").length}
             </p>
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 items-center">
+      <div className="flex flex-wrap gap-2 items-center rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-2.5 py-2">
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#86868b]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search serial, product, customer…"
-            className="w-full h-8 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] pl-8 pr-3 text-xs"
+            className="w-full h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 pl-9 pr-3 text-[12px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
           />
         </div>
-        <div className="flex rounded-lg border border-[hsl(var(--border))] overflow-hidden text-[11px]">
+        <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5 text-[12px] font-semibold">
           {([
             ["all", "All"],
             ["held", "Held"],
@@ -481,10 +481,10 @@ export function AfterSaleItemPanel({
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`px-2.5 py-1.5 ${
+              className={`h-7 px-3 rounded-full cursor-pointer ${
                 filter === key
-                  ? "bg-[#1a9f9a] text-white"
-                  : "bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]/20"
+                  ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                  : "text-[#6e6e73] hover:text-[#1d1d1f]"
               }`}
             >
               {label}

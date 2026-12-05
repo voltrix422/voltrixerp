@@ -366,77 +366,79 @@ export function TicketsManager() {
     )
   }
 
+  const statusChip: Record<Ticket["status"], string> = {
+    open: "bg-[#007aff]/12 text-[#007aff]",
+    in_progress: "bg-[#ff9f0a]/15 text-[#c77d0a]",
+    resolved: "bg-[#34c759]/15 text-[#248a3d]",
+    closed: "bg-black/[0.06] text-[#6e6e73]",
+  }
+  const priorityChip: Record<Ticket["priority"], string> = {
+    low: "bg-[#34c759]/15 text-[#248a3d]",
+    medium: "bg-[#007aff]/12 text-[#007aff]",
+    high: "bg-[#ff9f0a]/15 text-[#c77d0a]",
+    urgent: "bg-[#ff3b30]/12 text-[#ff3b30]",
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[hsl(var(--foreground))]">Service cases</h2>
-          <p className="text-xs text-[hsl(var(--muted-foreground))]">
-            Diagnose issues, escalate to ground staff, and close with a report.
-          </p>
+          <h2 className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+            Service cases
+          </h2>
+          <p className="text-[12px] text-[#86868b]">Diagnose, escalate, and close with a report.</p>
         </div>
-        <Button
-          size="sm"
-          className="h-9 gap-2 bg-[#1a9f9a] hover:bg-[#158a85] text-white"
+        <button
+          type="button"
           onClick={() => setShowForm(true)}
+          className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] cursor-pointer"
         >
-          <Plus className="h-4 w-4" /> New case
-        </Button>
+          <Plus className="h-3.5 w-3.5" /> New case
+        </button>
       </div>
 
       {tickets.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            { label: "Open", value: openCount, tone: "text-sky-700 dark:text-sky-300", status: "open" },
-            {
-              label: "In progress",
-              value: inProgressCount,
-              tone: "text-amber-700 dark:text-amber-300",
-              status: "in_progress",
-            },
-            {
-              label: "Resolved",
-              value: resolvedCount,
-              tone: "text-emerald-700 dark:text-emerald-300",
-              status: "resolved",
-            },
-            {
-              label: "Closed",
-              value: closedCount,
-              tone: "text-[hsl(var(--muted-foreground))]",
-              status: "closed",
-            },
+            { label: "Open", value: openCount, status: "open", color: "text-[#007aff]" },
+            { label: "In progress", value: inProgressCount, status: "in_progress", color: "text-[#ff9f0a]" },
+            { label: "Resolved", value: resolvedCount, status: "resolved", color: "text-[#34c759]" },
+            { label: "Closed", value: closedCount, status: "closed", color: "text-[#86868b]" },
           ].map((s) => (
             <button
               key={s.label}
               type="button"
-              onClick={() => setFilterStatus(s.status)}
-              className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-3 text-left hover:border-[#1a9f9a]/40 transition-colors"
+              onClick={() => setFilterStatus(filterStatus === s.status ? "All" : s.status)}
+              className={`rounded-[16px] border bg-white dark:bg-[hsl(var(--card))] px-3.5 py-3 text-left cursor-pointer transition-all ${
+                filterStatus === s.status
+                  ? "border-[#007aff]/40 shadow-[0_1px_4px_rgba(0,122,255,0.12)]"
+                  : "border-black/[0.06] hover:border-black/10"
+              }`}
             >
-              <p className="text-[10px] font-medium uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
-                {s.label}
+              <p className="text-[11px] font-medium text-[#86868b]">{s.label}</p>
+              <p className={`text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-1 ${s.color}`}>
+                {s.value}
               </p>
-              <p className={`text-2xl font-semibold tabular-nums mt-0.5 ${s.tone}`}>{s.value}</p>
             </button>
           ))}
         </div>
       )}
 
       {tickets.length > 0 && (
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 flex flex-wrap gap-2 items-center">
+        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-2.5 py-2 flex flex-wrap gap-2 items-center">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#86868b]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search case #, customer, subject…"
-              className="w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] pl-10 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#1a9f9a]"
+              className="w-full h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 pl-9 pr-3 text-[12px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs"
+            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none"
           >
             <option value="All">All status</option>
             <option value="open">Open</option>
@@ -447,7 +449,7 @@ export function TicketsManager() {
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs"
+            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none"
           >
             <option value="All">All priority</option>
             <option value="low">Low</option>
@@ -463,60 +465,49 @@ export function TicketsManager() {
                 setFilterStatus("All")
                 setFilterPriority("All")
               }}
-              className="h-9 px-2.5 text-xs rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]/10"
+              className="h-8 px-3 text-[12px] rounded-full text-[#86868b] hover:bg-[#f5f5f7] cursor-pointer"
             >
               Clear
             </button>
           )}
-          <span className="text-[10px] text-[hsl(var(--muted-foreground))] ml-auto">
+          <span className="text-[11px] text-[#86868b] ml-auto tabular-nums">
             {filtered.length} of {tickets.length}
           </span>
         </div>
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-sm text-[hsl(var(--muted-foreground))]">Loading…</div>
+        <div className="text-center py-12 text-[13px] text-[#86868b]">Loading…</div>
       ) : tickets.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-[hsl(var(--border))] rounded-2xl bg-[hsl(var(--card))]">
-          <div className="h-12 w-12 rounded-full bg-[#1a9f9a]/15 flex items-center justify-center mx-auto mb-3">
-            <Wrench className="h-6 w-6 text-[#1a9f9a]" />
+        <div className="text-center py-16 rounded-[18px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))]">
+          <div className="h-12 w-12 rounded-full bg-[#007aff]/12 flex items-center justify-center mx-auto mb-3">
+            <Wrench className="h-5 w-5 text-[#007aff]" />
           </div>
-          <p className="text-sm font-semibold text-[hsl(var(--foreground))]">No after-sale cases yet</p>
-          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-            Create a case when a customer brings a battery or reports an issue.
+          <p className="text-[15px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+            No after-sale cases yet
           </p>
+          <p className="text-[12px] text-[#86868b] mt-1">Create a case when a customer reports an issue.</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-8 text-xs text-[hsl(var(--muted-foreground))] border border-dashed rounded-xl">
+        <div className="text-center py-10 text-[12px] text-[#86868b] rounded-[16px] border border-black/[0.06] bg-white">
           No cases match your filters.
         </div>
       ) : (
-        <div className="border border-[hsl(var(--border))] rounded-2xl overflow-hidden bg-[hsl(var(--card))]">
+        <div className="rounded-[18px] border border-black/[0.06] overflow-hidden bg-white dark:bg-[hsl(var(--card))]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px]">
+            <table className="w-full min-w-[720px] text-[12px]">
               <thead>
-                <tr className="border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))]/25">
-                  <th className="text-left px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Case
-                  </th>
-                  <th className="text-left px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Priority
-                  </th>
-                  <th className="text-left px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="text-left px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Customer
-                  </th>
-                  <th className="text-left px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Subject
-                  </th>
-                  <th className="text-right px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Created
-                  </th>
-                  <th className="text-right px-3 py-2.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                    Actions
-                  </th>
+                <tr className="bg-[#fafafa] dark:bg-white/5 border-b border-black/[0.05]">
+                  {["Case", "Priority", "Status", "Customer", "Subject", "Created", "Actions"].map((h) => (
+                    <th
+                      key={h}
+                      className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] ${
+                        h === "Created" || h === "Actions" ? "text-right" : "text-left"
+                      }`}
+                    >
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -524,44 +515,45 @@ export function TicketsManager() {
                   <tr
                     key={t.id}
                     onClick={() => setViewTicket(t)}
-                    className="border-b border-[hsl(var(--border))] hover:bg-[#1a9f9a]/5 cursor-pointer transition-colors"
+                    className="border-b border-black/[0.04] last:border-0 hover:bg-[#f5f5f7] dark:hover:bg-white/5 cursor-pointer"
                   >
-                    <td className="px-3 py-3">
-                      <p className="text-xs font-semibold text-[hsl(var(--foreground))]">{t.ticketNumber}</p>
+                    <td className="px-3 py-2.5">
+                      <p className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                        {t.ticketNumber}
+                      </p>
                     </td>
-                    <td className="px-3 py-3">
-                      <Badge variant={PRIORITY_VARIANT[t.priority]} className="text-[9px] px-1.5 py-0">
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${priorityChip[t.priority]}`}>
                         {PRIORITY_LABELS[t.priority]}
-                      </Badge>
+                      </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <Badge variant={STATUS_VARIANT[t.status]} className="text-[9px] px-1.5 py-0">
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${statusChip[t.status]}`}>
                         {STATUS_LABELS[t.status]}
-                      </Badge>
+                      </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <p className="text-xs text-[hsl(var(--foreground))]">{t.customerName}</p>
-                      <p className="text-[9px] text-[hsl(var(--muted-foreground))]">{t.customerEmail}</p>
+                    <td className="px-3 py-2.5">
+                      <p className="text-[12px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{t.customerName}</p>
+                      <p className="text-[10px] text-[#86868b]">{t.customerEmail}</p>
                     </td>
-                    <td className="px-3 py-3">
-                      <p className="text-xs text-[hsl(var(--foreground))] truncate max-w-[240px]">{t.subject}</p>
+                    <td className="px-3 py-2.5">
+                      <p className="text-[12px] text-[#1d1d1f] truncate max-w-[240px]">{t.subject}</p>
                     </td>
-                    <td className="px-3 py-3 text-right">
-                      <p className="text-[9px] text-[hsl(var(--muted-foreground))]">{formatDate(t.createdAt)}</p>
+                    <td className="px-3 py-2.5 text-right">
+                      <p className="text-[10px] text-[#86868b] tabular-nums">{formatDate(t.createdAt)}</p>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <div className="flex items-center justify-end">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        <button
+                          type="button"
+                          className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-[#ff3b30]/10 hover:text-[#ff3b30] cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleDelete(t.id)
                           }}
                         >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </td>
                   </tr>
