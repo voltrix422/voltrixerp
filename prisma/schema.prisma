@@ -178,13 +178,40 @@ model ErpPurchaseLedger {
   paymentProofName  String   @default("") @map("payment_proof_name")
   createdBy         String   @default("") @map("created_by")
   createdAt         DateTime @default(now()) @map("created_at")
+  /** Set when this row was auto-created from a monthly recurring template. */
+  recurringId       String?  @map("recurring_id")
+  recurringPeriod   String   @default("") @map("recurring_period")
 
   @@unique([purchaseScopeId, ledgerNumber])
   @@index([transactionDate])
   @@index([supplierId])
   @@index([orderId])
   @@index([category])
+  @@index([recurringId, recurringPeriod])
   @@map("erp_purchase_ledger")
+}
+
+model ErpPurchaseRecurring {
+  id              String   @id @default(cuid())
+  purchaseScopeId String   @default("P1") @map("purchase_scope_id")
+  name            String
+  linkMode        String   @default("general") @map("link_mode")
+  projectName     String   @default("") @map("project_name")
+  supplierId      String?  @map("supplier_id")
+  supplierName    String   @default("") @map("supplier_name")
+  productName     String   @default("") @map("product_name")
+  transactionType String   @default("expense") @map("transaction_type")
+  category        String   @default("expense")
+  totalAmount     Float
+  dayOfMonth      Int      @default(1) @map("day_of_month")
+  notes           String   @default("")
+  active          Boolean  @default(true)
+  createdBy       String   @default("") @map("created_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([purchaseScopeId, active])
+  @@map("erp_purchase_recurring")
 }
 
 model ErpAdvanceAccount {

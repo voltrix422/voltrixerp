@@ -95,6 +95,8 @@ export interface PurchaseLedgerEntry {
   billName: string
   createdBy: string
   createdAt: string
+  recurringId?: string | null
+  recurringPeriod?: string
 }
 
 export const PURCHASE_TRANSACTION_TYPES: { value: PurchaseTransactionType; label: string }[] = [
@@ -828,6 +830,8 @@ function mapRow(row: Record<string, unknown>): PurchaseLedgerEntry {
     billName: billMeta.billName,
     createdBy: (row.createdBy as string) ?? "",
     createdAt: row.createdAt as string,
+    recurringId: (row.recurringId as string | null) ?? null,
+    recurringPeriod: String(row.recurringPeriod ?? ""),
   }
 }
 

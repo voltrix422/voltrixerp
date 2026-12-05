@@ -4,6 +4,7 @@ import {
   removePurchaseLedgerFromAdvances,
   syncPurchaseLedgerToAdvances,
 } from "@/lib/advance-purchase-sync-server"
+import { generateMonthlyPurchaseLedgers } from "@/lib/purchase-recurring-server"
 
 type LedgerItem = {
   id: string
@@ -183,6 +184,14 @@ export async function GET(req: NextRequest) {
   const purchaseScopeId = (searchParams.get("scope") || "").trim().toUpperCase()
   if (searchParams.get("nextNumber") === "1") {
     return NextResponse.json({ ledgerNumber: await nextLedgerNumber(purchaseScopeId || undefined) })
+  }
+
+  if (purchaseScopeId) {
+    try {
+      await generateMonthlyPurchaseLedgers(purchaseScopeId, "system")
+    } catch (err) {
+      console.error("[purchase-ledger] monthly generate failed:", err)
+    }
   }
 
   const rows = await prisma.erpPurchaseLedger.findMany({

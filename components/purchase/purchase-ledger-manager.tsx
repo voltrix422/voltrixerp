@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useAuth } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Trash2, Upload, X, FileText, Wallet, Pencil, Search, Download, FileSpreadsheet, SlidersHorizontal, Receipt, Paperclip, Building2, Fuel, ChevronDown, CalendarDays } from "lucide-react"
+import { Plus, Trash2, Upload, X, FileText, Wallet, Pencil, Search, Download, FileSpreadsheet, SlidersHorizontal, Receipt, Paperclip, Building2, Fuel, ChevronDown, CalendarDays, Repeat } from "lucide-react"
 import { getSuppliers, type Supplier } from "@/lib/purchase"
 import {
   addPurchaseLedgerPayment,
@@ -73,6 +73,13 @@ import {
 import { purchaseScopeLabel } from "@/lib/purchase-scopes"
 import { listFuelAllotments, type FuelAllotment } from "@/lib/fuel-petrol"
 import { downloadMoneyApprovalPdf } from "@/lib/generate-petty-cash-pending-pdf"
+import {
+  deletePurchaseRecurringTemplate,
+  getPurchaseRecurringTemplates,
+  savePurchaseRecurringTemplate,
+  setPurchaseRecurringActive,
+  type PurchaseRecurringTemplate,
+} from "@/lib/purchase-recurring"
 
 const inputCls =
   "w-full h-8 rounded-[9px] border-0 bg-[#f2f2f7] dark:bg-[hsl(var(--background))] px-2.5 text-[12px] tracking-tight focus:outline-none focus:ring-2 focus:ring-[#0071e3]/25"
@@ -734,6 +741,19 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
   const filterBtnRef = useRef<HTMLButtonElement | null>(null)
   const filtersRef = useRef<HTMLDivElement | null>(null)
   const [showRentForm, setShowRentForm] = useState(false)
+  const [showRecurring, setShowRecurring] = useState(false)
+  const [recurringTemplates, setRecurringTemplates] = useState<PurchaseRecurringTemplate[]>([])
+  const [recurringLoading, setRecurringLoading] = useState(false)
+  const [recurringSaving, setRecurringSaving] = useState(false)
+  const [recurringName, setRecurringName] = useState("")
+  const [recurringAmount, setRecurringAmount] = useState("")
+  const [recurringItem, setRecurringItem] = useState("")
+  const [recurringLinkMode, setRecurringLinkMode] = useState<PurchaseLinkMode>("general")
+  const [recurringProjectName, setRecurringProjectName] = useState("")
+  const [recurringSupplierId, setRecurringSupplierId] = useState("")
+  const [recurringSupplierName, setRecurringSupplierName] = useState("")
+  const [recurringDay, setRecurringDay] = useState("1")
+  const [recurringNotes, setRecurringNotes] = useState("")
   const [petrolStats, setPetrolStats] = useState({
     count: 0,
     total: 0,
@@ -899,6 +919,61 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
     }
     void load()
   }, [purchaseScopeId])
+
+  async function reloadLedger() {
+    setEntries(await getPurchaseLedgerEntries(purchaseScopeId))
+  }
+
+  async function loadRecurringTemplates() {
+    setRecurringLoading(true)
+    try {
+      setRecurringTemplates(await getPurchaseRecurringTemplates(purchaseScopeId))
+    } catch {
+      setRecurringTemplates([])
+    } finally {
+      setRecurringLoading(false)
+    }
+  }
+
+  async function openRecurring() {
+    setShowRecurring(true)
+    await loadRecurringTemplates()
+  }
+
+  async function handleSaveRecurring(e: React.FormEvent) {
+    e.preventDefault()
+    const amount = parseFloat(recurringAmount) || 0
+    const name = recurringName.trim()
+    if (!name || amount <= 0) return
+    setRecurringSaving(true)
+    try {
+      await savePurchaseRecurringTemplate(purchaseScopeId, {
+        name,
+        totalAmount: amount,
+        productName: recurringItem.trim() || name,
+        linkMode: recurringLinkMode,
+        projectName: recurringProjectName.trim(),
+        supplierId: recurringSupplierId || null,
+        supplierName: recurringSupplierName.trim(),
+        dayOfMonth: parseInt(recurringDay, 10) || 1,
+        notes: recurringNotes.trim(),
+        createdBy: user?.name || user?.email || "",
+      })
+      setRecurringName("")
+      setRecurringAmount("")
+      setRecurringItem("")
+      setRecurringProjectName("")
+      setRecurringSupplierId("")
+      setRecurringSupplierName("")
+      setRecurringNotes("")
+      setRecurringDay("1")
+      setRecurringLinkMode("general")
+      await loadRecurringTemplates()
+      await reloadLedger()
+    } finally {
+      setRecurringSaving(false)
+    }
+  }
 
   function updateSupplierGroup(groupId: string, patch: Partial<PurchaseLedgerSupplierGroup>) {
     setSupplierGroups(prev => prev.map(group => group.id === groupId ? { ...group, ...patch } : group))
@@ -1733,6 +1808,9 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
           </Link>
           <button type="button" className={applePill} onClick={() => void openRentForm()}>
             <Building2 className="h-3.5 w-3.5" strokeWidth={1.75} /> Rents
+          </button>
+          <button type="button" className={applePill} onClick={() => void openRecurring()}>
+            <Repeat className="h-3.5 w-3.5" strokeWidth={1.75} /> Monthly
           </button>
           <button
             type="button"
@@ -2573,6 +2651,193 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
         </div>
       )}
 
+      {showRecurring && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4"
+          onClick={() => !recurringSaving && setShowRecurring(false)}
+        >
+          <div
+            className="w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-xl border bg-[hsl(var(--card))] shadow-2xl overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b shrink-0 bg-[hsl(var(--muted))]/15">
+              <div className="min-w-0 pr-2">
+                <p className="text-sm font-semibold">Monthly purchases</p>
+                <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+                  Saved once · a due purchase appears automatically every month until you pay it
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                disabled={recurringSaving}
+                onClick={() => setShowRecurring(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <form onSubmit={e => void handleSaveRecurring(e)} className="flex flex-col min-h-0 flex-1">
+              <div className="overflow-y-auto px-4 sm:px-5 py-4 space-y-3 overscroll-contain">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Field label="Name" hint="e.g. Hostinger VPS">
+                    <input
+                      required
+                      value={recurringName}
+                      onChange={e => setRecurringName(e.target.value)}
+                      placeholder="What repeats"
+                      className={inputCls}
+                    />
+                  </Field>
+                  <Field label="Amount (PKR)">
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={recurringAmount}
+                      onChange={e => setRecurringAmount(e.target.value)}
+                      placeholder="0"
+                      className={inputCls}
+                      inputMode="decimal"
+                    />
+                  </Field>
+                  <Field label="Item / description">
+                    <input
+                      value={recurringItem}
+                      onChange={e => setRecurringItem(e.target.value)}
+                      placeholder="Same as name if blank"
+                      className={inputCls}
+                    />
+                  </Field>
+                  <Field label="Day of month" hint="1–28 · due date each month">
+                    <input
+                      type="number"
+                      min={1}
+                      max={28}
+                      value={recurringDay}
+                      onChange={e => setRecurringDay(e.target.value)}
+                      className={inputCls}
+                    />
+                  </Field>
+                  <Field label="Link type">
+                    <select
+                      value={recurringLinkMode}
+                      onChange={e => setRecurringLinkMode(e.target.value as PurchaseLinkMode)}
+                      className={appleSelect}
+                    >
+                      {PURCHASE_LINK_MODES.map(mode => (
+                        <option key={mode.value} value={mode.value}>{mode.label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  {recurringLinkMode === "project" ? (
+                    <Field label="Project">
+                      <input
+                        value={recurringProjectName}
+                        onChange={e => setRecurringProjectName(e.target.value)}
+                        placeholder="Project name"
+                        className={inputCls}
+                      />
+                    </Field>
+                  ) : (
+                    <Field label="Supplier">
+                      <SupplierPicker
+                        suppliers={suppliers}
+                        supplierId={recurringSupplierId}
+                        supplierName={recurringSupplierName}
+                        purchaseScopeId={purchaseScopeId}
+                        onSupplierIdChange={id => {
+                          const supplier = suppliers.find(s => s.id === id)
+                          setRecurringSupplierId(id)
+                          setRecurringSupplierName(supplier?.name ?? recurringSupplierName)
+                        }}
+                        onSupplierNameChange={name => {
+                          setRecurringSupplierName(name)
+                          if (!name) setRecurringSupplierId("")
+                        }}
+                        onSuppliersChange={setSuppliers}
+                        compact
+                      />
+                    </Field>
+                  )}
+                </div>
+                <Field label="Notes">
+                  <input
+                    value={recurringNotes}
+                    onChange={e => setRecurringNotes(e.target.value)}
+                    placeholder="Optional"
+                    className={inputCls}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="h-8 text-xs cursor-pointer w-full"
+                  disabled={recurringSaving || !recurringName.trim() || !(parseFloat(recurringAmount) > 0)}
+                >
+                  {recurringSaving ? "Saving…" : "Add monthly purchase"}
+                </Button>
+
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs font-semibold">Repeating now</p>
+                  {recurringLoading && (
+                    <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Loading…</p>
+                  )}
+                  {!recurringLoading && recurringTemplates.length === 0 && (
+                    <p className="text-[11px] text-[hsl(var(--muted-foreground))]">
+                      None yet. Add Hostinger, milk, rent, EOBI — anything that repeats.
+                    </p>
+                  )}
+                  {recurringTemplates.map(t => (
+                    <div
+                      key={t.id}
+                      className="rounded-lg border px-3 py-2 flex items-start justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold truncate">
+                          {t.name}
+                          {!t.active ? (
+                            <span className="ml-1.5 text-[10px] font-medium text-[#86868b]">Paused</span>
+                          ) : null}
+                        </p>
+                        <p className="text-[10px] text-[hsl(var(--muted-foreground))]">
+                          {fmtMoney(t.totalAmount)} · day {t.dayOfMonth}
+                          {t.supplierName ? ` · ${t.supplierName}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          className="h-7 px-2 rounded-full text-[10px] font-semibold border cursor-pointer"
+                          onClick={() => {
+                            void setPurchaseRecurringActive(t.id, !t.active).then(() => loadRecurringTemplates())
+                          }}
+                        >
+                          {t.active ? "Pause" : "Resume"}
+                        </button>
+                        <button
+                          type="button"
+                          className="h-7 w-7 inline-flex items-center justify-center rounded-full text-red-500 cursor-pointer"
+                          aria-label="Delete monthly purchase"
+                          onClick={() => {
+                            void deletePurchaseRecurringTemplate(t.id).then(() => loadRecurringTemplates())
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {payEntry &&
         typeof document !== "undefined" &&
         createPortal(
@@ -2751,7 +3016,14 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold font-mono tracking-tight text-[#0071e3]">{entry.ledgerNumber}</p>
+                <p className="text-[13px] font-semibold font-mono tracking-tight text-[#0071e3]">
+                  {entry.ledgerNumber}
+                  {entry.recurringId ? (
+                    <span className="ml-1.5 align-middle inline-flex h-5 items-center rounded-full bg-[#0071e3]/12 px-1.5 text-[9px] font-semibold text-[#0071e3]">
+                      Monthly
+                    </span>
+                  ) : null}
+                </p>
                 <p className="text-[11px] text-[#86868b] mt-0.5">{entry.transactionDate}{entry.dueDate ? ` · Due ${entry.dueDate}` : ""}</p>
               </div>
               <span className="inline-flex h-5 items-center rounded-full bg-[#f2f2f7] dark:bg-white/10 px-2 text-[10px] font-semibold text-[#6e6e73] shrink-0">
@@ -2881,7 +3153,16 @@ export function PurchaseLedgerManager({ purchaseScopeId }: { purchaseScopeId: st
                 className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] cursor-pointer"
                 onClick={() => setDetailEntryId(entry.id)}
               >
-                <td className="px-3 py-3 first:pl-4 font-semibold tracking-tight text-[#0071e3] font-mono">{entry.ledgerNumber}</td>
+                <td className="px-3 py-3 first:pl-4 font-semibold tracking-tight text-[#0071e3] font-mono">
+                  <span className="inline-flex items-center gap-1.5">
+                    {entry.ledgerNumber}
+                    {entry.recurringId ? (
+                      <span className="inline-flex h-5 items-center rounded-full bg-[#0071e3]/12 px-1.5 text-[9px] font-semibold text-[#0071e3]">
+                        Monthly
+                      </span>
+                    ) : null}
+                  </span>
+                </td>
                 <td className="px-3 py-3 whitespace-nowrap text-[#6e6e73]">{entry.transactionDate}</td>
                 <td className="px-3 py-3">
                   <div className="flex flex-col gap-0.5">
