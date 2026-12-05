@@ -1117,69 +1117,69 @@ export function MakeSalariesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[98vw] rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-[98vw] rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] shrink-0">
           <div>
-            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">Make Salaries</h3>
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              Uncheck employees to exclude them from export and payroll. Mark each employee as paid one by one with payment notes and attachments. Use Mark unpaid to reverse a mistaken paid status.
+            <h3 className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Make Salaries</h3>
+            <p className="text-[12px] text-[#86868b] mt-0.5 max-w-2xl">
+              Uncheck employees to exclude them. Mark paid per row with notes and attachments. Mark unpaid reverses a slip.
             </p>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
+          <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={onClose}>
             <X className="h-4 w-4" />
-          </Button>
+          </button>
         </div>
 
-        <div className="px-6 py-4 border-b border-[hsl(var(--border))] flex flex-wrap items-center gap-3 shrink-0">
+        <div className="px-5 py-3 border-b border-black/[0.06] flex flex-wrap items-center gap-2 shrink-0 bg-[#fafafa] dark:bg-white/5">
           <div>
-            <label className="text-xs text-[hsl(var(--muted-foreground))] block mb-1">Payroll month</label>
+            <label className="text-[11px] text-[#86868b] block mb-1">Payroll month</label>
             <input
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm"
+              className="h-8 rounded-full bg-white dark:bg-white/10 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
             />
           </div>
-          <Button type="button" size="sm" variant="outline" className="h-9 mt-5" onClick={applyMonthBounds}>
+          <button type="button" className="h-8 mt-5 px-3 rounded-full bg-white text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={applyMonthBounds}>
             Reset all to full month
-          </Button>
-          <div className="flex items-center gap-2 mt-5">
-            <Button type="button" size="sm" variant="ghost" className="h-9 text-xs" onClick={() => setAllIncluded(true)}>
+          </button>
+          <div className="flex items-center gap-1.5 mt-5">
+            <button type="button" className="h-8 px-3 rounded-full bg-white text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={() => setAllIncluded(true)}>
               Select all
-            </Button>
-            <Button type="button" size="sm" variant="ghost" className="h-9 text-xs" onClick={() => setAllIncluded(false)}>
+            </button>
+            <button type="button" className="h-8 px-3 rounded-full bg-white text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={() => setAllIncluded(false)}>
               Exclude all
-            </Button>
+            </button>
           </div>
           {draftCount > 0 && (
-            <Badge variant="outline" className="mt-5 text-amber-700 border-amber-300 bg-amber-50">
+            <span className="mt-5 h-6 px-2.5 rounded-full bg-[#ff9f0a]/15 text-[#c77d0a] text-[11px] font-semibold inline-flex items-center">
               {draftCount} draft{draftCount === 1 ? "" : "s"} saved for this month
-            </Badge>
+            </span>
           )}
           {paidCount > 0 && (
-            <Badge variant="outline" className="mt-5 text-emerald-700 border-emerald-300 bg-emerald-50">
+            <span className="mt-5 h-6 px-2.5 rounded-full bg-[#34c759]/15 text-[#248a3d] text-[11px] font-semibold inline-flex items-center">
               {paidCount} marked paid
-            </Badge>
+            </span>
           )}
           <div className="ml-auto text-right mt-1">
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">Selected total net</p>
-            <p className="text-lg font-bold text-[hsl(var(--foreground))]">
+            <p className="text-[11px] text-[#86868b]">Selected total net</p>
+            <p className="text-[20px] font-semibold tracking-tight tabular-nums text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
               {currency} {totalNet.toLocaleString()}
             </p>
           </div>
         </div>
 
-        <div className="overflow-auto p-4">
-          <table className="w-full min-w-[1600px]">
+        <div className="overflow-auto p-3">
+          <table className="w-full min-w-[1600px] text-[12px]">
             <thead>
-              <tr className="border-b border-[hsl(var(--border))] text-left">
-                <th className="px-2 py-2 text-xs font-medium w-10" title="Include in export & payroll">
+              <tr className="bg-[#fafafa] dark:bg-white/5 border-b border-black/[0.05] text-left">
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] w-10" title="Include in export & payroll">
                   <input
                     type="checkbox"
                     checked={allSelectableIncluded}
@@ -1188,19 +1188,19 @@ export function MakeSalariesModal({
                     aria-label="Select all employees"
                   />
                 </th>
-                <th className="px-2 py-2 text-xs font-medium min-w-[140px]">Employee</th>
-                <th className="px-2 py-2 text-xs font-medium min-w-[110px]">Bank</th>
-                <th className="px-2 py-2 text-xs font-medium min-w-[120px]">Account title</th>
-                <th className="px-2 py-2 text-xs font-medium min-w-[120px]">Account #</th>
-                <th className="px-2 py-2 text-xs font-medium">From</th>
-                <th className="px-2 py-2 text-xs font-medium">To</th>
-                <th className="px-2 py-2 text-xs font-medium text-right">Contract</th>
-                <th className="px-2 py-2 text-xs font-medium text-right">Payable</th>
-                <th className="px-2 py-2 text-xs font-medium text-right min-w-[100px]">Incentive</th>
-                <th className="px-2 py-2 text-xs font-medium text-right min-w-[100px]">Commission</th>
-                <th className="px-2 py-2 text-xs font-medium text-right">Advance</th>
-                <th className="px-2 py-2 text-xs font-medium text-right">Net</th>
-                <th className="px-2 py-2 text-xs font-medium min-w-[130px]">Payment</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] min-w-[140px]">Employee</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] min-w-[110px]">Bank</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] min-w-[120px]">Account title</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] min-w-[120px]">Account #</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">From</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">To</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right">Contract</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right">Payable</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right min-w-[100px]">Incentive</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right min-w-[100px]">Commission</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right">Advance</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] text-right">Net</th>
+                <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] min-w-[130px]">Payment</th>
               </tr>
             </thead>
             <tbody>
@@ -1212,7 +1212,7 @@ export function MakeSalariesModal({
                 return (
                   <tr
                     key={row.staffId}
-                    className={`border-b border-[hsl(var(--border))] ${!row.included ? "opacity-50" : ""}`}
+                    className={`border-b border-black/[0.04] ${!row.included ? "opacity-50" : ""}`}
                   >
                     <td className="px-2 py-2">
                       <input
@@ -1224,8 +1224,8 @@ export function MakeSalariesModal({
                       />
                     </td>
                     <td className="px-2 py-2">
-                      <p className="text-sm font-medium">{row.staffName}</p>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))]">{row.role}</p>
+                      <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{row.staffName}</p>
+                      <p className="text-[11px] text-[#86868b]">{row.role}</p>
                       {finalized && (
                         <Badge variant="success" className="text-[10px] mt-1">
                           Paid
@@ -1261,7 +1261,7 @@ export function MakeSalariesModal({
                         value={row.periodFrom}
                         disabled={!row.included || finalized}
                         onChange={(e) => updateRow(row.staffId, { periodFrom: e.target.value })}
-                        className="h-8 w-[132px] rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs"
+                        className="h-8 w-[132px] rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2 text-[12px] focus:outline-none"
                       />
                     </td>
                     <td className="px-2 py-2">
@@ -1270,7 +1270,7 @@ export function MakeSalariesModal({
                         value={row.periodTo}
                         disabled={!row.included || finalized}
                         onChange={(e) => updateRow(row.staffId, { periodTo: e.target.value })}
-                        className="h-8 w-[132px] rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs"
+                        className="h-8 w-[132px] rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2 text-[12px] focus:outline-none"
                       />
                     </td>
                     <td className="px-2 py-2 text-right text-sm tabular-nums">
@@ -1297,7 +1297,7 @@ export function MakeSalariesModal({
                             incentive: Math.max(0, Math.round(Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 w-[96px] rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs text-right tabular-nums disabled:opacity-60"
+                        className="h-8 w-[96px] rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2 text-[12px] text-right tabular-nums disabled:opacity-60 focus:outline-none"
                         title="Incentive (added to net)"
                       />
                     </td>
@@ -1314,7 +1314,7 @@ export function MakeSalariesModal({
                             commission: Math.max(0, Math.round(Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 w-[96px] rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2 text-xs text-right tabular-nums disabled:opacity-60"
+                        className="h-8 w-[96px] rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2 text-[12px] text-right tabular-nums disabled:opacity-60 focus:outline-none"
                         title="Commission (added to net)"
                       />
                     </td>
@@ -1332,7 +1332,7 @@ export function MakeSalariesModal({
                           </Badge>
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 text-[10px] text-[#1a9f9a] hover:underline"
+                            className="inline-flex items-center gap-1 text-[10px] text-[#007aff] hover:underline cursor-pointer"
                             onClick={() => setViewProofsStaffId(row.staffId)}
                           >
                             <Eye className="h-3 w-3" />
@@ -1353,11 +1353,9 @@ export function MakeSalariesModal({
                           </button>
                         </div>
                       ) : (
-                        <Button
+                        <button
                           type="button"
-                          size="sm"
-                          variant="outline"
-                          className="h-8 text-xs gap-1"
+                          className="h-8 px-3 rounded-full bg-[#007aff] text-white text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
                           disabled={busy || !row.included}
                           onClick={() => setPayingStaffId(row.staffId)}
                         >
@@ -1367,7 +1365,7 @@ export function MakeSalariesModal({
                             <CheckCircle2 className="h-3.5 w-3.5" />
                           )}
                           Mark paid
-                        </Button>
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -1377,40 +1375,41 @@ export function MakeSalariesModal({
           </table>
         </div>
 
-        <div className="border-t border-[hsl(var(--border))] px-6 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <p className="text-xs text-[hsl(var(--muted-foreground))] max-w-xl">
+        <div className="border-t border-black/[0.06] px-5 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#fafafa] dark:bg-white/5">
+          <p className="text-[11px] text-[#86868b] max-w-xl">
             Use Mark paid per employee to record payment with attachments and notes. Mark unpaid reverses a paid slip (and reopens advances recovered on it). Bulk finalize still available without per-row proofs. {includedRows.length} of {computed.length} selected.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={onClose}>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" className="h-8 px-3.5 rounded-full bg-[#e8e8ed] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#dcdce0] cursor-pointer" onClick={onClose}>
               Cancel
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
+            </button>
+            <button
+              type="button"
+              className="h-8 px-3.5 rounded-full bg-white text-[12px] font-semibold text-[#1d1d1f] inline-flex items-center gap-1.5 hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
               disabled={busy || exportingExcel || includedRows.length === 0}
               onClick={handleExportExcel}
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-3.5 w-3.5" />
               {exportingExcel ? "Exporting…" : "Export Excel"}
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
+            </button>
+            <button
+              type="button"
+              className="h-8 px-3.5 rounded-full bg-white text-[12px] font-semibold text-[#1d1d1f] inline-flex items-center gap-1.5 hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
               disabled={busy}
               onClick={handleSaveDraftAndExport}
             >
-              <Save className="h-4 w-4" />
+              <Save className="h-3.5 w-3.5" />
               {saving ? "Saving…" : "Save draft & export PDF"}
-            </Button>
-            <Button
-              className="gap-2 bg-[#1a9f9a] hover:bg-[#158a85] text-white"
+            </button>
+            <button
+              type="button"
+              className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
               disabled={busy}
               onClick={handleFinalize}
             >
               <CheckCircle2 className="h-4 w-4" />
               {finalizing ? "Finalizing…" : "Finalize payroll"}
-            </Button>
+            </button>
           </div>
         </div>
       </div>

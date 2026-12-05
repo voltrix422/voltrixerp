@@ -1,6 +1,5 @@
 ﻿"use client"
 
-import { Button } from "@/components/ui/button"
 import { StaffKpiSection } from "@/components/hrm/staff-kpi-section"
 import {
   computeStaffCompensation,
@@ -82,13 +81,13 @@ function ToggleSwitch({
       disabled={disabled}
       title={title}
       onClick={onChange}
-      className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer border border-[hsl(var(--border))] disabled:opacity-40 disabled:cursor-not-allowed ${
-        checked ? "bg-[hsl(var(--foreground))]" : "bg-transparent"
+      className={`relative inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+        checked ? "bg-[#34c759]" : "bg-[#e8e8ed]"
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 translate-y-px bg-[hsl(var(--card))] border border-[hsl(var(--border))] transition ${
-          checked ? "translate-x-[18px]" : "translate-x-px"
+        className={`pointer-events-none inline-block h-[18px] w-[18px] mt-[2px] rounded-full bg-white shadow-sm transition ${
+          checked ? "translate-x-[18px]" : "translate-x-[2px]"
         }`}
       />
     </button>
@@ -107,10 +106,10 @@ function CompRow({
   toggle?: React.ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2 border-b border-[hsl(var(--border))] last:border-0">
+    <div className="flex items-center justify-between gap-3 py-2 border-b border-black/[0.05] last:border-0">
       <div className="min-w-0">
-        <p className="text-xs font-medium text-[hsl(var(--foreground))]">{label}</p>
-        {hint ? <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">{hint}</p> : null}
+        <p className="text-[12px] font-medium text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{label}</p>
+        {hint ? <p className="text-[10px] text-[#86868b] mt-0.5">{hint}</p> : null}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <span className="text-xs tabular-nums">{value}</span>
@@ -197,61 +196,65 @@ export function StaffEmployeeDetail({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-6xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-6xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-black/[0.06] shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-semibold truncate">{member.name}</p>
-              <span className="text-[11px] capitalize text-[hsl(var(--muted-foreground))]">{member.status}</span>
+              <p className="text-[17px] font-semibold tracking-tight truncate text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{member.name}</p>
+              <span className={`h-5 px-2 rounded-full text-[10px] font-semibold inline-flex items-center capitalize ${
+                member.status === "active" ? "bg-[#34c759]/15 text-[#248a3d]" : "bg-black/[0.06] text-[#6e6e73]"
+              }`}>{member.status}</span>
             </div>
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+            <p className="text-[12px] text-[#86868b] truncate">
               {member.role} · {member.department} · {member.employment_type || "Permanent"}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onDownloadIdCard}>
+            <button type="button" className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={onDownloadIdCard}>
               ID Card
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onEdit}>
+            </button>
+            <button type="button" className="h-8 px-3 rounded-full bg-[#007aff] text-white text-[12px] font-semibold hover:bg-[#0066d6] cursor-pointer" onClick={onEdit}>
               Edit
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-[hsl(var(--muted-foreground))]"
+            </button>
+            <button
+              type="button"
+              className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
               onClick={onClose}
             >
               <X className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         </div>
 
-        <nav className="flex items-center gap-0 border-b border-[hsl(var(--border))] shrink-0 overflow-x-auto px-2">
-          {TABS.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`shrink-0 px-3 py-2 text-xs font-medium border-b-2 -mb-px cursor-pointer ${
-                tab === item.id
-                  ? "border-[hsl(var(--foreground))] text-[hsl(var(--foreground))]"
-                  : "border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="px-5 py-2.5 border-b border-black/[0.06] shrink-0 overflow-x-auto">
+          <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
+            {TABS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                  tab === item.id
+                    ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                    : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </nav>
 
-        <div className="overflow-y-auto p-4 space-y-4">
+        <div className="overflow-y-auto p-4 space-y-4 bg-[#f5f5f7]/50 dark:bg-transparent">
           {tab === "overview" && (
-            <table className="w-full text-xs border-collapse border border-[hsl(var(--border))]">
+            <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] overflow-hidden">
+            <table className="w-full text-[13px]">
               <tbody>
                 {[
                   ["Employee", member.name],
@@ -273,28 +276,29 @@ export function StaffEmployeeDetail({
                     : []),
                   ...(member.notes ? [["Notes", member.notes]] : []),
                 ].map(([label, value]) => (
-                  <tr key={label} className="border-b border-[hsl(var(--border))] last:border-b-0">
-                    <td className="px-2 py-1.5 w-40 text-[hsl(var(--muted-foreground))] align-top">{label}</td>
-                    <td className="px-2 py-1.5 whitespace-pre-wrap">{value}</td>
+                  <tr key={label} className="border-b border-black/[0.04] last:border-0">
+                    <td className="px-4 py-2.5 w-40 text-[#86868b] align-top">{label}</td>
+                    <td className="px-4 py-2.5 whitespace-pre-wrap text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{value}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           )}
 
           {tab === "compensation" && (
             <>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold">Compensation</p>
-                <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onEdit}>
+                <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Compensation</p>
+                <button type="button" className="h-8 px-3 rounded-full bg-[#007aff] text-white text-[12px] font-semibold hover:bg-[#0066d6] cursor-pointer" onClick={onEdit}>
                   Edit amounts
-                </Button>
+                </button>
               </div>
-              <div className="overflow-x-auto border border-[hsl(var(--border))]">
+              <div className="overflow-x-auto rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))]">
                 <table className="w-full text-xs min-w-[640px] border-collapse">
                   <thead>
-                    <tr className="text-left border-b border-[hsl(var(--border))]">
-                      <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Employee</th>
+                    <tr className="text-left border-b border-black/[0.05] bg-[#fafafa]">
+                      <th className="px-3 py-2 font-semibold text-[10px] uppercase tracking-wider text-[#86868b]">Employee</th>
                       <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Role</th>
                       <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))]">Type</th>
                       <th className="px-2 py-1.5 font-medium text-[10px] uppercase text-[hsl(var(--muted-foreground))] text-right">Contract</th>
@@ -354,7 +358,7 @@ export function StaffEmployeeDetail({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="border border-[hsl(var(--border))] p-3">
+                <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3">
                   <p className="text-xs font-semibold mb-1">Pay build-up</p>
                   <CompRow label="Contract Salary" value={money(currency, breakdown.contractSalary)} hint="Agreed package" />
                   <CompRow label="Basic Salary" value={money(currency, breakdown.basicSalary)} hint="Payable base for slips" />
@@ -391,7 +395,7 @@ export function StaffEmployeeDetail({
                   <CompRow label="Gross (after allowances)" value={money(currency, breakdown.grossPay)} />
                 </div>
 
-                <div className="border border-[hsl(var(--border))] p-3">
+                <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3">
                   <p className="text-xs font-semibold mb-1">Deductions</p>
                   <CompRow
                     label="Tax"
@@ -445,7 +449,7 @@ export function StaffEmployeeDetail({
                 </div>
               </div>
 
-              <div className="border border-[hsl(var(--border))] px-3 py-2 text-xs">
+              <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-3 py-2.5 text-xs">
                 <span className="text-[hsl(var(--muted-foreground))]">Net payable </span>
                 <span className="tabular-nums font-medium">{money(currency, breakdown.netPayable)}</span>
                 <span className="text-[hsl(var(--muted-foreground))]">
@@ -459,10 +463,9 @@ export function StaffEmployeeDetail({
             <div className="space-y-3">
               {isAdmin && (
                 <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2.5 text-[11px]"
+                  <button
+                    type="button"
+                    className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] inline-flex items-center gap-1.5 hover:bg-[#e8e8ed] cursor-pointer"
                     onClick={async () => {
                       const list = await fetchCashRequests({ staffId: member.id })
                       await downloadCashRequestReportPdf(list, {
@@ -472,7 +475,7 @@ export function StaffEmployeeDetail({
                     }}
                   >
                     <Download className="h-3.5 w-3.5" /> Download report
-                  </Button>
+                  </button>
                 </div>
               )}
               <EmployeeCashRequests
@@ -490,16 +493,16 @@ export function StaffEmployeeDetail({
             <>
               <div className="flex flex-wrap gap-1.5">
                 {isAdmin && (
-                  <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onOpenAdvance}>
+                  <button type="button" className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={onOpenAdvance}>
                     Advance
-                  </Button>
+                  </button>
                 )}
-                <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onGenerateSlip}>
+                <button type="button" className="h-8 px-3 rounded-full bg-[#007aff] text-white text-[12px] font-semibold hover:bg-[#0066d6] cursor-pointer" onClick={onGenerateSlip}>
                   Generate salary slip
-                </Button>
-                <Button size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onOpenHistory}>
+                </button>
+                <button type="button" className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={onOpenHistory}>
                   Payment history
-                </Button>
+                </button>
               </div>
 
               {outstandingAdvance > 0 && (
@@ -563,7 +566,7 @@ export function StaffEmployeeDetail({
 
           {tab === "performance" && (
             <>
-              <div className="border border-[hsl(var(--border))] p-3">
+              <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-semibold">Performance points</p>
                   <span className="text-xs tabular-nums">{member.points || 100} / 100</span>
@@ -577,20 +580,20 @@ export function StaffEmployeeDetail({
                     <button
                       onClick={() => onUpdatePoints(-5)}
                       disabled={(member.points || 100) <= 0}
-                      className="h-7 px-2 border border-[hsl(var(--border))] text-[11px] disabled:opacity-40 cursor-pointer"
+                      className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold disabled:opacity-40 cursor-pointer"
                     >
                       âˆ’5
                     </button>
                     <button
                       onClick={() => onUpdatePoints(5)}
                       disabled={(member.points || 100) >= 100}
-                      className="h-7 px-2 border border-[hsl(var(--border))] text-[11px] disabled:opacity-40 cursor-pointer"
+                      className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold disabled:opacity-40 cursor-pointer"
                     >
                       +5
                     </button>
                     <button
                       onClick={onResetPoints}
-                      className="h-7 px-2 border border-[hsl(var(--border))] text-[11px] cursor-pointer"
+                      className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold cursor-pointer"
                     >
                       Reset
                     </button>
@@ -620,7 +623,7 @@ export function StaffEmployeeDetail({
           )}
 
           {tab === "documents" && (
-            <div className="border border-[hsl(var(--border))]">
+            <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))]">
               {member.documents?.length ? (
                 <table className="w-full text-xs border-collapse">
                   <tbody>

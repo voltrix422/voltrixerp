@@ -1,8 +1,6 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/components/auth-provider"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import {
   Plus,
   X,
@@ -43,25 +41,11 @@ const STATUS_LABELS: Record<Ticket["status"], string> = {
   closed: "Closed",
 }
 
-const STATUS_VARIANT: Record<Ticket["status"], "success" | "warning" | "info" | "destructive"> = {
-  open: "info",
-  in_progress: "warning",
-  resolved: "success",
-  closed: "destructive",
-}
-
 const PRIORITY_LABELS: Record<Ticket["priority"], string> = {
   low: "Low",
   medium: "Medium",
   high: "High",
   urgent: "Urgent",
-}
-
-const PRIORITY_VARIANT: Record<Ticket["priority"], "success" | "warning" | "info" | "destructive"> = {
-  low: "success",
-  medium: "info",
-  high: "warning",
-  urgent: "destructive",
 }
 
 const DIAGNOSIS_STAGES = [
@@ -566,74 +550,76 @@ export function TicketsManager() {
 
       {showForm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
           onClick={resetForm}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-lg rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[90vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--border))] shrink-0">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] shrink-0">
               <div>
-                <p className="text-base font-semibold">
+                <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                   {editingTicket ? "Edit case" : "New after-sale case"}
                 </p>
-                <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5">
-                  Customer details and issue summary
-                </p>
+                <p className="text-[12px] text-[#86868b] mt-0.5">Customer details and issue summary</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={resetForm}>
-                <X className="h-5 w-5" />
-              </Button>
+              <button
+                type="button"
+                className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
+                onClick={resetForm}
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <form onSubmit={handleSubmit} className="overflow-y-auto p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="overflow-y-auto p-5 space-y-3.5">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium">Customer name *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Customer name *</label>
                 <input
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   required
                   placeholder="e.g. Danish Attock"
-                  className="w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                  className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Email *</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Email *</label>
                   <input
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     required
                     type="email"
-                    className="w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                    className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium">Phone</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Phone</label>
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="03…"
-                    className="w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                    className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium">Subject *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Subject *</label>
                 <input
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   required
                   placeholder="e.g. BMS comm issue"
-                  className="w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                  className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium">Priority</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Priority</label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as Ticket["priority"])}
-                  className="w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm"
+                  className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] focus:outline-none"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -642,27 +628,31 @@ export function TicketsManager() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium">Description *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Description *</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   required
                   rows={4}
                   placeholder="What is the customer reporting?"
-                  className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                  className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2.5 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
               <div className="flex gap-2 pt-1">
-                <Button type="button" variant="outline" className="flex-1 h-10" onClick={resetForm}>
+                <button
+                  type="button"
+                  className="flex-1 h-10 rounded-full bg-[#f5f5f7] text-[13px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer"
+                  onClick={resetForm}
+                >
                   Cancel
-                </Button>
-                <Button
+                </button>
+                <button
                   type="submit"
-                  className="flex-1 h-10 bg-[#1a9f9a] hover:bg-[#158a85] text-white"
+                  className="flex-1 h-10 rounded-full bg-[#007aff] text-white text-[13px] font-semibold hover:bg-[#0066d6] disabled:opacity-50 cursor-pointer"
                   disabled={saving}
                 >
                   {saving ? "Saving…" : editingTicket ? "Update case" : "Create case"}
-                </Button>
+                </button>
               </div>
             </form>
           </div>
@@ -671,69 +661,78 @@ export function TicketsManager() {
 
       {viewTicket && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3 sm:p-4"
           onClick={() => setViewTicket(null)}
         >
           <div
-            className="w-full max-w-6xl rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[94vh]"
+            className="w-full max-w-6xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[94vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-[hsl(var(--border))] shrink-0 bg-gradient-to-r from-[#1a9f9a]/10 to-transparent">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/[0.06] shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-xl bg-[#1a9f9a]/15 flex items-center justify-center shrink-0">
-                  <Ticket className="h-4 w-4 text-[#1a9f9a]" />
+                <div className="h-9 w-9 rounded-full bg-[#007aff]/12 flex items-center justify-center shrink-0">
+                  <Ticket className="h-4 w-4 text-[#007aff]" />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold truncate">{viewTicket.ticketNumber}</p>
-                    <Badge variant={PRIORITY_VARIANT[viewTicket.priority]} className="text-[9px] px-1.5 py-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] truncate">
+                      {viewTicket.ticketNumber}
+                    </p>
+                    <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${priorityChip[viewTicket.priority]}`}>
                       {PRIORITY_LABELS[viewTicket.priority]}
-                    </Badge>
-                    <Badge variant={STATUS_VARIANT[viewTicket.status]} className="text-[9px] px-1.5 py-0">
+                    </span>
+                    <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${statusChip[viewTicket.status]}`}>
                       {STATUS_LABELS[viewTicket.status]}
-                    </Badge>
+                    </span>
                   </div>
-                  <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+                  <p className="text-[12px] text-[#86868b] truncate">
                     {viewTicket.customerName} · {viewTicket.subject}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" className="h-8" onClick={() => openEditForm(viewTicket)}>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer"
+                  onClick={() => openEditForm(viewTicket)}
+                >
                   Edit
-                </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setViewTicket(null)}>
-                  <X className="h-5 w-5" />
-                </Button>
+                </button>
+                <button
+                  type="button"
+                  className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
+                  onClick={() => setViewTicket(null)}
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             </div>
 
-            <div className="flex gap-1 px-4 sm:px-5 pt-3 border-b border-[hsl(var(--border))] shrink-0">
-              {(
-                [
-                  ["work", "Diagnosis & close"],
-                  ["items", "Battery Item In / Out"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setDetailTab(id)}
-                  className={`px-3 py-2 text-xs font-medium relative ${
-                    detailTab === id
-                      ? "text-[hsl(var(--foreground))]"
-                      : "text-[hsl(var(--muted-foreground))]"
-                  }`}
-                >
-                  {label}
-                  {detailTab === id && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1faca6]" />
-                  )}
-                </button>
-              ))}
+            <div className="px-4 sm:px-5 pt-3 pb-2 border-b border-black/[0.06] shrink-0">
+              <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
+                {(
+                  [
+                    ["work", "Diagnosis & close"],
+                    ["items", "Battery Item In / Out"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setDetailTab(id)}
+                    className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                      detailTab === id
+                        ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="overflow-y-auto p-4 sm:p-5">
+            <div className="overflow-y-auto p-4 sm:p-5 bg-[#f5f5f7]/60 dark:bg-transparent">
               {detailTab === "items" ? (
                 <AfterSaleItemPanel
                   compact
@@ -746,33 +745,31 @@ export function TicketsManager() {
                 />
               ) : (
                 <>
-                  <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
                     <div className="xl:col-span-1 space-y-3">
-                      <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/10 p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2">
-                          Case overview
+                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
+                        <p className="text-[11px] font-medium text-[#86868b] mb-1.5">Case overview</p>
+                        <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                          {viewTicket.subject}
                         </p>
-                        <p className="text-base font-bold">{viewTicket.subject}</p>
-                        <p className="text-sm mt-2 whitespace-pre-wrap text-[hsl(var(--foreground))]/90">
+                        <p className="text-[13px] mt-2 whitespace-pre-wrap text-[#1d1d1f]/80 dark:text-[hsl(var(--foreground))]">
                           {viewTicket.description}
                         </p>
                       </div>
 
-                      <div className="rounded-xl border border-[hsl(var(--border))] p-4 space-y-2.5">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
-                          Customer
-                        </p>
-                        <div className="flex items-center gap-2.5 text-sm">
-                          <Mail className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
+                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-2.5">
+                        <p className="text-[11px] font-medium text-[#86868b]">Customer</p>
+                        <div className="flex items-center gap-2.5 text-[13px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                          <Mail className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
                           <span className="truncate">{viewTicket.customerEmail}</span>
                         </div>
                         {viewTicket.customerPhone && (
-                          <div className="flex items-center gap-2.5 text-sm">
-                            <Phone className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
+                          <div className="flex items-center gap-2.5 text-[13px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                            <Phone className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
                             <span>{viewTicket.customerPhone}</span>
                           </div>
                         )}
-                        <p className="text-[10px] text-[hsl(var(--muted-foreground))] pt-1">
+                        <p className="text-[11px] text-[#86868b] pt-1">
                           Created {formatDate(viewTicket.createdAt)}
                           {viewTicket.closedAt ? ` · Closed ${formatDate(viewTicket.closedAt)}` : ""}
                         </p>
@@ -780,20 +777,18 @@ export function TicketsManager() {
                     </div>
 
                     <div className="xl:col-span-2 space-y-3">
-                      <div className="rounded-xl border border-[hsl(var(--border))] p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2.5">
-                          Status
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
+                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
+                        <p className="text-[11px] font-medium text-[#86868b] mb-2.5">Status</p>
+                        <div className="inline-flex flex-wrap rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5 gap-0.5">
                           {(["open", "in_progress", "resolved", "closed"] as const).map((status) => (
                             <button
                               key={status}
                               type="button"
                               onClick={() => handleStatusChange(viewTicket, status)}
-                              className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
+                              className={`h-8 px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
                                 viewTicket.status === status
-                                  ? "bg-[#1a9f9a] border-[#1a9f9a] text-white"
-                                  : "bg-[hsl(var(--background))] border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]/15"
+                                  ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                                  : "text-[#6e6e73] hover:text-[#1d1d1f]"
                               }`}
                             >
                               {STATUS_LABELS[status]}
@@ -803,36 +798,34 @@ export function TicketsManager() {
                       </div>
 
                       {viewTicket.status !== "open" && (
-                        <div className="rounded-xl border border-[hsl(var(--border))] p-4">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-2">
-                            Resolution notes
-                          </p>
+                        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
+                          <p className="text-[11px] font-medium text-[#86868b] mb-2">Resolution notes</p>
                           <textarea
                             value={viewTicket.resolution || ""}
                             onChange={(e) => handleResolutionChange(viewTicket, e.target.value)}
                             rows={3}
                             placeholder="Add resolution notes…"
-                            className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#1a9f9a]"
+                            className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2.5 text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
                         </div>
                       )}
 
                       {workflow && (
-                        <div className="rounded-xl border border-[hsl(var(--border))] p-4 space-y-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
-                            Diagnostic checklist
-                          </p>
+                        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-3">
+                          <p className="text-[11px] font-medium text-[#86868b]">Diagnostic checklist</p>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                             {DIAGNOSIS_STAGES.map((stage) => {
                               const checked = workflow.diagnosisSteps.includes(stage)
                               return (
                                 <label
                                   key={stage}
-                                  className="flex items-start gap-2 text-xs rounded-lg border border-[hsl(var(--border))] p-2.5 cursor-pointer hover:bg-[hsl(var(--muted))]/10"
+                                  className={`flex items-start gap-2 text-[12px] rounded-[12px] p-2.5 cursor-pointer ${
+                                    checked ? "bg-[#007aff]/8 text-[#1d1d1f]" : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#ececef]"
+                                  }`}
                                 >
                                   <input
                                     type="checkbox"
-                                    className="mt-0.5"
+                                    className="mt-0.5 accent-[#007aff]"
                                     checked={checked}
                                     onChange={(e) => {
                                       const nextSteps = e.target.checked
@@ -851,34 +844,37 @@ export function TicketsManager() {
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>
-                              <p className="text-xs font-medium mb-1">Findings</p>
+                              <p className="text-[12px] font-medium text-[#86868b] mb-1">Findings</p>
                               <textarea
                                 value={workflow.supportFindings}
                                 onChange={(e) => setWorkflow({ ...workflow, supportFindings: e.target.value })}
                                 onBlur={() => saveWorkflowDraft(workflow)}
                                 rows={3}
                                 placeholder="What was diagnosed?"
-                                className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+                                className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                               />
                             </div>
                             <div>
-                              <p className="text-xs font-medium mb-1">Fix applied</p>
+                              <p className="text-[12px] font-medium text-[#86868b] mb-1">Fix applied</p>
                               <textarea
                                 value={workflow.supportFix}
                                 onChange={(e) => setWorkflow({ ...workflow, supportFix: e.target.value })}
                                 onBlur={() => saveWorkflowDraft(workflow)}
                                 rows={3}
                                 placeholder="What fix was applied?"
-                                className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+                                className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                               />
                             </div>
                           </div>
 
                           <div className="flex flex-wrap gap-2">
-                            <Button
-                              size="sm"
-                              variant={workflow.issueFound ? "default" : "outline"}
-                              className={workflow.issueFound ? "bg-[#1a9f9a] hover:bg-[#158a85] text-white" : ""}
+                            <button
+                              type="button"
+                              className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                                workflow.issueFound
+                                  ? "bg-[#34c759] text-white"
+                                  : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]"
+                              }`}
                               onClick={() => {
                                 const next = { ...workflow, issueFound: !workflow.issueFound }
                                 setWorkflow(next)
@@ -886,10 +882,10 @@ export function TicketsManager() {
                               }}
                             >
                               {workflow.issueFound ? "Issue found ✓" : "Mark issue found"}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
+                            </button>
+                            <button
+                              type="button"
+                              className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
                               disabled={workflow.diagnosisSteps.length < 5}
                               onClick={async () => {
                                 const next = { ...workflow, escalatedToGround: true }
@@ -898,7 +894,7 @@ export function TicketsManager() {
                               }}
                             >
                               Escalate to ground staff
-                            </Button>
+                            </button>
                           </div>
                         </div>
                       )}
@@ -906,24 +902,25 @@ export function TicketsManager() {
                   </div>
 
                   {workflow && (
-                    <div className="mt-4 rounded-xl border border-[hsl(var(--border))] p-4 space-y-3">
+                    <div className="mt-3 rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-3">
                       {workflow.escalatedToGround && (
-                        <div className="rounded-lg border border-[hsl(var(--border))] p-3 space-y-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
-                            Ground staff
-                          </p>
+                        <div className="rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-3">
+                          <p className="text-[11px] font-medium text-[#86868b]">Ground staff</p>
                           <textarea
                             value={workflow.groundStaffNotes}
                             onChange={(e) => setWorkflow({ ...workflow, groundStaffNotes: e.target.value })}
                             onBlur={() => saveWorkflowDraft(workflow)}
                             rows={3}
                             placeholder="Ground staff findings / fix…"
-                            className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+                            className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
-                          <Button
-                            size="sm"
-                            variant={workflow.groundStaffFixed ? "default" : "outline"}
-                            className={workflow.groundStaffFixed ? "bg-[#1a9f9a] hover:bg-[#158a85] text-white" : ""}
+                          <button
+                            type="button"
+                            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                              workflow.groundStaffFixed
+                                ? "bg-[#34c759] text-white"
+                                : "bg-white text-[#1d1d1f] hover:bg-[#e8e8ed]"
+                            }`}
                             onClick={() => {
                               const next = { ...workflow, groundStaffFixed: !workflow.groundStaffFixed }
                               setWorkflow(next)
@@ -931,22 +928,23 @@ export function TicketsManager() {
                             }}
                           >
                             {workflow.groundStaffFixed ? "Marked fixed by ground staff" : "Mark fixed by ground staff"}
-                          </Button>
+                          </button>
                           <textarea
                             value={workflow.supportFinalNotes}
                             onChange={(e) => setWorkflow({ ...workflow, supportFinalNotes: e.target.value })}
                             onBlur={() => saveWorkflowDraft(workflow)}
                             rows={2}
                             placeholder="Support final notes after ground fix…"
-                            className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+                            className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
                         </div>
                       )}
 
-                      <div className="rounded-lg border border-[hsl(var(--border))] p-3 space-y-3">
-                        <label className="flex items-center gap-2 text-xs font-medium">
+                      <div className="rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-3">
+                        <label className="flex items-center gap-2 text-[12px] font-medium text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                           <input
                             type="checkbox"
+                            className="accent-[#007aff]"
                             checked={workflow.warrantyClaimed}
                             onChange={(e) => {
                               const next = { ...workflow, warrantyClaimed: e.target.checked }
@@ -963,14 +961,14 @@ export function TicketsManager() {
                               onChange={(e) => setWorkflow({ ...workflow, returnedItem: e.target.value })}
                               onBlur={() => saveWorkflowDraft(workflow)}
                               placeholder="Returned item"
-                              className="h-9 rounded-lg border px-3 text-xs"
+                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                             />
                             <input
                               value={workflow.replacementItem}
                               onChange={(e) => setWorkflow({ ...workflow, replacementItem: e.target.value })}
                               onBlur={() => saveWorkflowDraft(workflow)}
                               placeholder="Replacement item"
-                              className="h-9 rounded-lg border px-3 text-xs"
+                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                             />
                             <input
                               value={workflow.replacementInvoiceNumber}
@@ -979,7 +977,7 @@ export function TicketsManager() {
                               }
                               onBlur={() => saveWorkflowDraft(workflow)}
                               placeholder="New invoice number"
-                              className="h-9 rounded-lg border px-3 text-xs"
+                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                             />
                             <input
                               value={workflow.replacementDispatchNoteNumber}
@@ -988,24 +986,24 @@ export function TicketsManager() {
                               }
                               onBlur={() => saveWorkflowDraft(workflow)}
                               placeholder="New dispatch note number"
-                              className="h-9 rounded-lg border px-3 text-xs"
+                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                             />
                           </div>
                         )}
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-[#1a9f9a] hover:bg-[#158a85] text-white"
+                        <button
+                          type="button"
+                          className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
                           disabled={!workflow.issueFound || !workflow.supportFix || savingWorkflow}
                           onClick={() => closeTicketAndDownloadReport(viewTicket, workflow.supportFix)}
                         >
-                          <Download className="h-3.5 w-3.5 mr-1" /> Close case & download PDF
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
+                          <Download className="h-3.5 w-3.5" /> Close case & download PDF
+                        </button>
+                        <button
+                          type="button"
+                          className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
                           disabled={
                             !(workflow.escalatedToGround && workflow.groundStaffFixed && workflow.supportFinalNotes) ||
                             savingWorkflow
@@ -1013,7 +1011,7 @@ export function TicketsManager() {
                           onClick={() => closeTicketAndDownloadReport(viewTicket, workflow.supportFinalNotes)}
                         >
                           Close after ground fix
-                        </Button>
+                        </button>
                       </div>
                     </div>
                   )}

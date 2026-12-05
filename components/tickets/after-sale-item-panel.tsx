@@ -15,7 +15,6 @@ import {
   X,
   XCircle,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toast"
 import {
   createAfterSaleItemIn,
@@ -102,13 +101,13 @@ function PhotoRemarkBlock({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   return (
-    <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/15 p-3 space-y-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[hsl(var(--foreground))]">
+    <div className="rounded-[14px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-2">
+      <p className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
         {label}
       </p>
       <div className="flex flex-wrap gap-2">
         {photos.map((p, i) => (
-          <div key={`${p.preview}-${i}`} className="relative h-16 w-16 rounded-lg overflow-hidden border border-[hsl(var(--border))]">
+          <div key={`${p.preview}-${i}`} className="relative h-16 w-16 rounded-[12px] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.preview} alt="" className="h-full w-full object-cover" />
             <button
@@ -124,7 +123,7 @@ function PhotoRemarkBlock({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="h-16 w-16 rounded-lg border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--background))] flex flex-col items-center justify-center gap-0.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]/30"
+          className="h-16 w-16 rounded-[12px] bg-white dark:bg-white/10 flex flex-col items-center justify-center gap-0.5 text-[#86868b] hover:bg-[#ececef] cursor-pointer"
         >
           <Camera className="h-4 w-4" />
           <span className="text-[9px]">Upload</span>
@@ -146,7 +145,7 @@ function PhotoRemarkBlock({
         onChange={(e) => onRemarkChange(e.target.value)}
         rows={2}
         placeholder={remarkPlaceholder}
-        className="w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+        className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
       />
     </div>
   )
@@ -164,7 +163,7 @@ function PhotoThumbs({ urls, label }: { urls: string[]; label: string }) {
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="h-12 w-12 rounded-md overflow-hidden border border-[hsl(var(--border))]"
+            className="h-12 w-12 rounded-[10px] overflow-hidden"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt="" className="h-full w-full object-cover" />
@@ -423,7 +422,7 @@ export function AfterSaleItemPanel({
             </>
           )}
           {compact && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+            <p className="text-[13px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
               Battery custody
             </p>
           )}
@@ -498,86 +497,79 @@ export function AfterSaleItemPanel({
           <Loader2 className="h-4 w-4 animate-spin" /> Loading…
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[hsl(var(--border))] py-10 text-center">
-          <Package className="h-7 w-7 mx-auto text-[hsl(var(--muted-foreground))] mb-2" />
-          <p className="text-sm font-medium text-[hsl(var(--foreground))]">No movements yet</p>
-          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-            Use Item In when a battery arrives for service.
-          </p>
+        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] py-10 text-center">
+          <Package className="h-7 w-7 mx-auto text-[#86868b] mb-2" />
+          <p className="text-[14px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">No movements yet</p>
+          <p className="text-[12px] text-[#86868b] mt-1">Use Item In when a battery arrives for service.</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-[hsl(var(--border))] overflow-hidden divide-y divide-[hsl(var(--border))] bg-[hsl(var(--card))]">
+        <div className="rounded-[16px] border border-black/[0.06] overflow-hidden divide-y divide-black/[0.05] bg-white dark:bg-[hsl(var(--card))]">
           {filtered.map((row) => {
             const isIn = row.movementType === "in"
             const isHeld = isIn && row.status === "held"
             return (
               <div
                 key={row.id}
-                className="flex flex-wrap items-start gap-3 px-3 py-3 hover:bg-[hsl(var(--muted))]/10"
+                className="flex flex-wrap items-start gap-3 px-3 py-3 hover:bg-[#f5f5f7] dark:hover:bg-white/5"
               >
                 <div
-                  className={`mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    isIn
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                      : "bg-sky-500/10 text-sky-700 dark:text-sky-400"
+                  className={`mt-0.5 h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${
+                    isIn ? "bg-[#34c759]/15 text-[#248a3d]" : "bg-[#007aff]/12 text-[#007aff]"
                   }`}
                 >
                   {isIn ? <ArrowDownToLine className="h-4 w-4" /> : <ArrowUpFromLine className="h-4 w-4" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
+                    <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                       {isIn ? "IN" : "OUT"} · {row.serialNumber}
                     </span>
                     {isHeld && (
-                      <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                      <span className="h-5 px-2 rounded-full text-[10px] font-semibold bg-[#ff9f0a]/15 text-[#c77d0a] inline-flex items-center">
                         Held
                       </span>
                     )}
                     {!isIn && row.disposition && (
-                      <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                      <span className="h-5 px-2 rounded-full text-[10px] font-medium bg-black/[0.06] text-[#6e6e73] inline-flex items-center">
                         {DISPOSITION_LABELS[row.disposition] || row.disposition}
                       </span>
                     )}
                     {(row.photos.before.length > 0 || row.photos.after.length > 0) && (
-                      <span className="inline-flex items-center gap-0.5 text-[9px] text-[hsl(var(--muted-foreground))]">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] text-[#86868b]">
                         <ImageIcon className="h-3 w-3" />
                         {row.photos.before.length + row.photos.after.length}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5 truncate">
+                  <p className="text-[12px] text-[#86868b] mt-0.5 truncate">
                     {[row.productName || row.model, row.customerName, row.ticketNumber]
                       .filter(Boolean)
                       .join(" · ") || "—"}
                   </p>
                   {row.beforeRemark && (
-                    <p className="text-[11px] text-[hsl(var(--foreground))] mt-1">
-                      <span className="text-[hsl(var(--muted-foreground))]">Before:</span> {row.beforeRemark}
+                    <p className="text-[12px] text-[#1d1d1f] mt-1">
+                      <span className="text-[#86868b]">Before:</span> {row.beforeRemark}
                     </p>
                   )}
                   {row.afterRemark && (
-                    <p className="text-[11px] text-[hsl(var(--foreground))] mt-0.5">
-                      <span className="text-[hsl(var(--muted-foreground))]">After:</span> {row.afterRemark}
+                    <p className="text-[12px] text-[#1d1d1f] mt-0.5">
+                      <span className="text-[#86868b]">After:</span> {row.afterRemark}
                     </p>
                   )}
                   {!isIn && row.outSerialNumber && row.outSerialNumber !== row.serialNumber && (
-                    <p className="text-[11px] text-[hsl(var(--foreground))] mt-0.5">
-                      Out SN: {row.outSerialNumber}
-                    </p>
+                    <p className="text-[12px] text-[#1d1d1f] mt-0.5">Out SN: {row.outSerialNumber}</p>
                   )}
                   <PhotoThumbs urls={row.photos.before} label="Before" />
                   <PhotoThumbs urls={row.photos.after} label="After" />
-                  <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">
+                  <p className="text-[11px] text-[#86868b] mt-1">
                     {formatWhen(row.createdAt)}
                     {row.createdBy ? ` · ${row.createdBy}` : ""}
                   </p>
                 </div>
                 {isHeld && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-[11px] gap-1"
+                  <button
+                    type="button"
+                    className="h-7 px-3 rounded-full bg-[#007aff] text-white text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#0066d6] cursor-pointer"
                     onClick={() => {
                       setShowOut(row)
                       setOutSerial(row.serialNumber)
@@ -588,7 +580,7 @@ export function AfterSaleItemPanel({
                     }}
                   >
                     <ArrowUpFromLine className="h-3 w-3" /> Item Out
-                  </Button>
+                  </button>
                 )}
               </div>
             )
@@ -598,61 +590,61 @@ export function AfterSaleItemPanel({
 
       {showIn && (
         <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-0 sm:p-4"
           onClick={resetInForm}
         >
           <div
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] max-h-[92vh] overflow-hidden flex flex-col"
+            className="w-full sm:max-w-md rounded-t-[22px] sm:rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] max-h-[92vh] overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06]">
               <div className="flex items-center gap-2">
-                <ArrowDownToLine className="h-4 w-4 text-[#1a9f9a]" />
-                <p className="text-sm font-semibold">Item In</p>
+                <ArrowDownToLine className="h-4 w-4 text-[#007aff]" />
+                <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Item In</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={resetInForm}>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={resetInForm}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
             <form onSubmit={submitIn} className="overflow-y-auto p-4 space-y-3">
               <div>
-                <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Serial *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Serial *</label>
                 <input
                   value={serial}
                   onChange={(e) => setSerial(e.target.value)}
                   onBlur={() => setSerial(extractSerial(serial))}
                   required
                   placeholder="Scan or type serial"
-                  className="mt-1 w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   autoFocus
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Product</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Product</label>
                   <input
                     value={productName}
                     onChange={(e) => setProductName(e.target.value)}
                     placeholder="Battery name"
-                    className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Model</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Model</label>
                   <input
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="Model code"
-                    className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Condition</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Condition</label>
                 <select
                   value={condition}
                   onChange={(e) => setCondition(e.target.value as AfterSaleItemCondition)}
-                  className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                  className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
                 >
                   <option value="faulty">{CONDITION_LABELS.faulty}</option>
                   <option value="good">{CONDITION_LABELS.good}</option>
@@ -661,7 +653,7 @@ export function AfterSaleItemPanel({
               </div>
               {!lockTicketId && (
                 <div>
-                  <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                  <label className="text-[12px] font-medium text-[#86868b]">
                     Link to case (optional)
                   </label>
                   <select
@@ -675,7 +667,7 @@ export function AfterSaleItemPanel({
                         setCustomerPhone(t.customerPhone || "")
                       }
                     }}
-                    className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
                   >
                     <option value="">No case linked</option>
                     {tickets.slice(0, 80).map((t) => (
@@ -688,19 +680,19 @@ export function AfterSaleItemPanel({
               )}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Customer</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Customer</label>
                   <input
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Phone</label>
+                  <label className="text-[12px] font-medium text-[#86868b]">Phone</label>
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-xs"
+                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
               </div>
@@ -725,23 +717,23 @@ export function AfterSaleItemPanel({
               />
 
               <div>
-                <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Other notes</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Other notes</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
                   placeholder="Accessories received, extras…"
-                  className="mt-1 w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2 text-xs resize-none"
+                  className="mt-1 w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
-              <Button
+              <button
                 type="submit"
                 disabled={saving}
-                className="w-full h-10 bg-[#1a9f9a] hover:bg-[#158a85] text-white gap-2"
+                className="w-full h-10 rounded-full bg-[#007aff] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#0066d6] disabled:opacity-50 cursor-pointer"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Record Item In
-              </Button>
+              </button>
             </form>
           </div>
         </div>
@@ -749,25 +741,25 @@ export function AfterSaleItemPanel({
 
       {showOut && (
         <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-0 sm:p-4"
           onClick={resetOutForm}
         >
           <div
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] max-h-[92vh] overflow-hidden flex flex-col"
+            className="w-full sm:max-w-md rounded-t-[22px] sm:rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] max-h-[92vh] overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06]">
               <div className="flex items-center gap-2">
-                <ArrowUpFromLine className="h-4 w-4 text-sky-600" />
-                <p className="text-sm font-semibold">Item Out · {showOut.serialNumber}</p>
+                <ArrowUpFromLine className="h-4 w-4 text-[#007aff]" />
+                <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Item Out · {showOut.serialNumber}</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={resetOutForm}>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={resetOutForm}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
             <form onSubmit={submitOut} className="overflow-y-auto p-4 space-y-3">
               <div className="space-y-2">
-                <p className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">Choose outcome *</p>
+                <p className="text-[12px] font-medium text-[#86868b]">Choose outcome *</p>
                 <div className="grid grid-cols-1 gap-2">
                   {OUT_OPTIONS.map((opt) => {
                     const selected = outDisposition === opt.value
@@ -777,27 +769,27 @@ export function AfterSaleItemPanel({
                         key={opt.value}
                         type="button"
                         onClick={() => setOutDisposition(opt.value)}
-                        className={`flex items-start gap-3 rounded-xl border px-3 py-3 text-left transition-colors ${
+                        className={`flex items-start gap-3 rounded-[14px] px-3 py-3 text-left cursor-pointer ${
                           selected
-                            ? "border-[#1a9f9a] bg-[#1a9f9a]/10"
-                            : "border-[hsl(var(--border))] bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted))]/20"
+                            ? "bg-[#007aff]/10 ring-1 ring-[#007aff]/30"
+                            : "bg-[#f5f5f7] hover:bg-[#ececef]"
                         }`}
                       >
                         <div
-                          className={`mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          className={`mt-0.5 h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${
                             selected
-                              ? "bg-[#1a9f9a] text-white"
-                              : "bg-[hsl(var(--muted))]/40 text-[hsl(var(--muted-foreground))]"
+                              ? "bg-[#007aff] text-white"
+                              : "bg-white text-[#86868b]"
                           }`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-[hsl(var(--foreground))] flex items-center gap-1.5">
+                          <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))] flex items-center gap-1.5">
                             {opt.title}
-                            {selected && <Check className="h-3.5 w-3.5 text-[#1a9f9a]" />}
+                            {selected && <Check className="h-3.5 w-3.5 text-[#007aff]" />}
                           </p>
-                          <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5">
+                          <p className="text-[11px] text-[#86868b] mt-0.5">
                             {opt.description}
                           </p>
                         </div>
@@ -808,7 +800,7 @@ export function AfterSaleItemPanel({
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                <label className="text-[12px] font-medium text-[#86868b]">
                   Outgoing serial
                 </label>
                 <input
@@ -816,7 +808,7 @@ export function AfterSaleItemPanel({
                   onChange={(e) => setOutSerial(e.target.value)}
                   onBlur={() => setOutSerial(extractSerial(outSerial))}
                   placeholder={showOut.serialNumber}
-                  className="mt-1 w-full h-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 text-sm"
+                  className="mt-1 w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
 
@@ -830,14 +822,14 @@ export function AfterSaleItemPanel({
                 remarkPlaceholder="Final condition, packing notes…"
               />
 
-              <Button
+              <button
                 type="submit"
                 disabled={saving}
-                className="w-full h-10 bg-sky-600 hover:bg-sky-700 text-white gap-2"
+                className="w-full h-10 rounded-full bg-[#007aff] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#0066d6] disabled:opacity-50 cursor-pointer"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUpFromLine className="h-4 w-4" />}
                 Record Item Out
-              </Button>
+              </button>
             </form>
           </div>
         </div>
