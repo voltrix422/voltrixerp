@@ -17,7 +17,7 @@ import { isReplacementStockPending, resolveOrderItemModel } from "@/lib/orders"
 import { parseProductQrPayload } from "@/lib/parse-product-qr"
 import { addYears } from "@/lib/warranty-activation"
 import { warrantyYearsForProduct } from "@/lib/warranty-policy"
-import { notifyUsersByModule } from "@/lib/notifications-server"
+import { notifySuperadmins } from "@/lib/notifications-server"
 
 export type ReplaceOrderItemInput = {
   orderId: string
@@ -508,7 +508,7 @@ function makePendingReplacement(params: {
 async function notifyPendingReplacementReturn(orderNumber: string, description: string, disposition: string, replacedBy: string) {
   const dest = disposition === "faulty" ? "Faulty / damaged" : "Main inventory"
   try {
-    await notifyUsersByModule("inventory", {
+    await notifySuperadmins({
       title: "Replacement return awaiting approval",
       message: `${orderNumber}: ${description} → ${dest}. Submitted by ${replacedBy}. Receive the unit, then approve in Inventory → Approvals.`,
       type: "warning",

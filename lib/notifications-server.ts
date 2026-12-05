@@ -188,17 +188,11 @@ export async function notifyOnPoStatusChange(
   const label = poNumber || poId
 
   if (newStatus === "sent_to_admin" && oldStatus !== "sent_to_admin") {
-    await notifyUsersByModule("dashboard", {
+    await notifySuperadmins({
       title: "Purchase order awaiting approval",
       message: `PO ${label} has been submitted and needs admin review.`,
       type: "warning",
       link: "/dashboard",
-    })
-    await notifyUsersByModule("purchase", {
-      title: "PO sent for admin approval",
-      message: `PO ${label} is now pending admin approval.`,
-      type: "info",
-      link: "/purchase",
     })
   }
 
@@ -241,7 +235,7 @@ export async function notifyOnPoStatusChange(
   }
 
   if (newStatus === "pending_finance_record" && oldStatus !== "pending_finance_record") {
-    await notifyUsersByModule("finance", {
+    await notifySuperadmins({
       title: "Purchase awaiting finance record",
       message: `PO ${label} has been sent for finance record.`,
       type: "info",
@@ -278,7 +272,7 @@ export async function notifyOnOrderStatusChange(
   ownerUserId?: string | null,
 ) {
   if (newStatus === "pending_approval" && oldStatus !== "pending_approval") {
-    await notifyUsersByModule("dashboard", {
+    await notifySuperadmins({
       title: "Client order awaiting approval",
       message: `Order ${orderNumber} for ${clientName} needs approval.`,
       type: "warning",
@@ -318,17 +312,11 @@ export async function notifyOnBranchTransferRequest(
   summary: string,
   requestedBy: string,
 ) {
-  await notifyUsersByModule("dashboard", {
+  await notifySuperadmins({
     title: "Branch transfer awaiting approval",
     message: `${summary} — requested by ${requestedBy}.`,
     type: "warning",
     link: "/dashboard",
-  })
-  await notifyUsersByModule("inventory", {
-    title: "Branch transfer pending",
-    message: `${summary} — requested by ${requestedBy}.`,
-    type: "info",
-    link: "/inventory",
   })
 }
 
@@ -360,17 +348,11 @@ export async function notifyOnPettyCashPending(
   type: "allocation" | "receipt",
 ) {
   const label = type === "allocation" ? "Petty cash allocation" : "Petty cash receipt"
-  const userIds = [
-    ...new Set([
-      ...(await getUserIdsByModule("dashboard")),
-      ...(await getUserIdsByModule("finance")),
-    ]),
-  ]
-  await notifyUsers(userIds, {
+  await notifySuperadmins({
     title: `${label} awaiting approval`,
     message: `${employeeName} — Rs ${amount.toLocaleString()} for ${purpose}.`,
     type: "warning",
-    link: "/dashboard",
+    link: "/petty-cash",
   })
 }
 
@@ -421,7 +403,7 @@ export async function notifyOnClientPendingApproval(
   clientName: string,
   ownerUserId: string,
 ) {
-  await notifyUsersByModule("dashboard", {
+  await notifySuperadmins({
     title: "New client awaiting approval",
     message: `Client "${clientName}" was submitted by a sales agent and needs approval.`,
     type: "warning",

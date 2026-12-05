@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
-import { notifyUsersByModule } from "@/lib/notifications-server"
+import { notifySuperadmins } from "@/lib/notifications-server"
 import { isErpAdmin } from "@/lib/auth"
 import {
   karachiToday,
@@ -197,7 +197,7 @@ export async function POST(req: NextRequest) {
       include: { staff: { select: { name: true } } },
     })
 
-    await notifyUsersByModule("finance", {
+    await notifySuperadmins({
       title: "Cash request pending approval",
       message: `${requesterName} requested PKR ${amount.toLocaleString()} — ${purpose.slice(0, 80)}`,
       type: "warning",
