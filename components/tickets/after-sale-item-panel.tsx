@@ -101,32 +101,32 @@ function PhotoRemarkBlock({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   return (
-    <div className="rounded-[14px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-2">
-      <p className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+    <div className="rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 p-2 space-y-1.5">
+      <p className="text-[11px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
         {label}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {photos.map((p, i) => (
-          <div key={`${p.preview}-${i}`} className="relative h-16 w-16 rounded-[12px] overflow-hidden">
+          <div key={`${p.preview}-${i}`} className="relative h-11 w-11 rounded-[8px] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.preview} alt="" className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={() => onRemovePhoto(i)}
-              className="absolute top-0.5 right-0.5 h-5 w-5 rounded-full bg-black/60 text-white flex items-center justify-center"
+              className="absolute top-0 right-0 h-4 w-4 rounded-full bg-black/60 text-white flex items-center justify-center"
               aria-label="Remove photo"
             >
-              <X className="h-3 w-3" />
+              <X className="h-2.5 w-2.5" />
             </button>
           </div>
         ))}
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="h-16 w-16 rounded-[12px] bg-white dark:bg-white/10 flex flex-col items-center justify-center gap-0.5 text-[#86868b] hover:bg-[#ececef] cursor-pointer"
+          className="h-11 w-11 rounded-[8px] bg-white dark:bg-white/10 flex flex-col items-center justify-center gap-0 text-[#86868b] hover:bg-[#ececef] cursor-pointer"
         >
-          <Camera className="h-4 w-4" />
-          <span className="text-[9px]">Upload</span>
+          <Camera className="h-3.5 w-3.5" />
+          <span className="text-[8px]">Upload</span>
         </button>
         <input
           ref={inputRef}
@@ -143,9 +143,9 @@ function PhotoRemarkBlock({
       <textarea
         value={remark}
         onChange={(e) => onRemarkChange(e.target.value)}
-        rows={2}
+        rows={1}
         placeholder={remarkPlaceholder}
-        className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+        className="w-full rounded-[8px] bg-white dark:bg-white/5 border-0 px-2 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
       />
     </div>
   )
@@ -597,141 +597,150 @@ export function AfterSaleItemPanel({
             className="w-full sm:max-w-md rounded-t-[22px] sm:rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] max-h-[92vh] overflow-hidden flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06]">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-black/[0.06]">
+              <div className="flex items-center gap-1.5">
                 <ArrowDownToLine className="h-4 w-4 text-[#007aff]" />
-                <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Item In</p>
+                <p className="text-[13px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Item In</p>
               </div>
-              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={resetInForm}>
+              <button type="button" className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={resetInForm}>
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <form onSubmit={submitIn} className="overflow-y-auto p-4 space-y-3">
+            <form onSubmit={submitIn} className="overflow-y-auto p-3 space-y-2">
               <div>
-                <label className="text-[12px] font-medium text-[#86868b]">Serial *</label>
+                <label className="text-[11px] font-medium text-[#86868b]">Serial *</label>
                 <input
                   value={serial}
                   onChange={(e) => setSerial(e.target.value)}
                   onBlur={() => setSerial(extractSerial(serial))}
                   required
                   placeholder="Scan or type serial"
-                  className="mt-1 w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                  className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   autoFocus
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 <div>
-                  <label className="text-[12px] font-medium text-[#86868b]">Product</label>
+                  <label className="text-[11px] font-medium text-[#86868b]">Product</label>
                   <input
                     value={productName}
                     onChange={(e) => setProductName(e.target.value)}
                     placeholder="Battery name"
-                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                    className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
                 <div>
-                  <label className="text-[12px] font-medium text-[#86868b]">Model</label>
+                  <label className="text-[11px] font-medium text-[#86868b]">Model</label>
                   <input
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="Model code"
-                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                    className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="text-[12px] font-medium text-[#86868b]">Condition</label>
-                <select
-                  value={condition}
-                  onChange={(e) => setCondition(e.target.value as AfterSaleItemCondition)}
-                  className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
-                >
-                  <option value="faulty">{CONDITION_LABELS.faulty}</option>
-                  <option value="good">{CONDITION_LABELS.good}</option>
-                  <option value="unknown">{CONDITION_LABELS.unknown}</option>
-                </select>
-              </div>
-              {!lockTicketId && (
                 <div>
-                  <label className="text-[12px] font-medium text-[#86868b]">
-                    Link to case (optional)
-                  </label>
+                  <label className="text-[11px] font-medium text-[#86868b]">Condition</label>
                   <select
-                    value={ticketId}
-                    onChange={(e) => {
-                      const id = e.target.value
-                      setTicketId(id)
-                      const t = tickets.find((x) => x.id === id)
-                      if (t) {
-                        setCustomerName(t.customerName)
-                        setCustomerPhone(t.customerPhone || "")
-                      }
-                    }}
-                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none"
+                    value={condition}
+                    onChange={(e) => setCondition(e.target.value as AfterSaleItemCondition)}
+                    className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none"
                   >
-                    <option value="">No case linked</option>
-                    {tickets.slice(0, 80).map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.ticketNumber} — {t.customerName}
-                      </option>
-                    ))}
+                    <option value="faulty">{CONDITION_LABELS.faulty}</option>
+                    <option value="good">{CONDITION_LABELS.good}</option>
+                    <option value="unknown">{CONDITION_LABELS.unknown}</option>
                   </select>
                 </div>
-              )}
-              <div className="grid grid-cols-2 gap-2">
+                {!lockTicketId ? (
+                  <div>
+                    <label className="text-[11px] font-medium text-[#86868b]">Link case</label>
+                    <select
+                      value={ticketId}
+                      onChange={(e) => {
+                        const id = e.target.value
+                        setTicketId(id)
+                        const t = tickets.find((x) => x.id === id)
+                        if (t) {
+                          setCustomerName(t.customerName)
+                          setCustomerPhone(t.customerPhone || "")
+                        }
+                      }}
+                      className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none"
+                    >
+                      <option value="">No case</option>
+                      {tickets.slice(0, 80).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.ticketNumber} — {t.customerName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="text-[11px] font-medium text-[#86868b]">Phone</label>
+                    <input
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                    />
+                  </div>
+                )}
                 <div>
-                  <label className="text-[12px] font-medium text-[#86868b]">Customer</label>
+                  <label className="text-[11px] font-medium text-[#86868b]">Customer</label>
                   <input
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                    className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                   />
                 </div>
-                <div>
-                  <label className="text-[12px] font-medium text-[#86868b]">Phone</label>
-                  <input
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                  />
-                </div>
+                {!lockTicketId && (
+                  <div>
+                    <label className="text-[11px] font-medium text-[#86868b]">Phone</label>
+                    <input
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="mt-0.5 w-full h-8 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                    />
+                  </div>
+                )}
               </div>
 
-              <PhotoRemarkBlock
-                label="Before"
-                remark={beforeRemark}
-                onRemarkChange={setBeforeRemark}
-                photos={beforePhotos}
-                onAddFiles={(files) => addPhotos(files, setBeforePhotos)}
-                onRemovePhoto={(i) => removePhoto(i, setBeforePhotos)}
-                remarkPlaceholder="Condition on arrival, damage notes…"
-              />
-              <PhotoRemarkBlock
-                label="After"
-                remark={afterRemark}
-                onRemarkChange={setAfterRemark}
-                photos={afterPhotos}
-                onAddFiles={(files) => addPhotos(files, setAfterPhotos)}
-                onRemovePhoto={(i) => removePhoto(i, setAfterPhotos)}
-                remarkPlaceholder="Condition after inspection / repair…"
-              />
+              <div className="grid grid-cols-2 gap-1.5">
+                <PhotoRemarkBlock
+                  label="Before"
+                  remark={beforeRemark}
+                  onRemarkChange={setBeforeRemark}
+                  photos={beforePhotos}
+                  onAddFiles={(files) => addPhotos(files, setBeforePhotos)}
+                  onRemovePhoto={(i) => removePhoto(i, setBeforePhotos)}
+                  remarkPlaceholder="Arrival / damage…"
+                />
+                <PhotoRemarkBlock
+                  label="After"
+                  remark={afterRemark}
+                  onRemarkChange={setAfterRemark}
+                  photos={afterPhotos}
+                  onAddFiles={(files) => addPhotos(files, setAfterPhotos)}
+                  onRemovePhoto={(i) => removePhoto(i, setAfterPhotos)}
+                  remarkPlaceholder="After inspection…"
+                />
+              </div>
 
               <div>
-                <label className="text-[12px] font-medium text-[#86868b]">Other notes</label>
+                <label className="text-[11px] font-medium text-[#86868b]">Other notes</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  rows={2}
-                  placeholder="Accessories received, extras…"
-                  className="mt-1 w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                  rows={1}
+                  placeholder="Accessories, extras…"
+                  className="mt-0.5 w-full rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 py-1.5 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full h-10 rounded-full bg-[#007aff] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#0066d6] disabled:opacity-50 cursor-pointer"
+                className="w-full h-8 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#0066d6] disabled:opacity-50 cursor-pointer"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                 Record Item In
               </button>
             </form>

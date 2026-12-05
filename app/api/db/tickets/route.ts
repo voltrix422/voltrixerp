@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       data: {
         ticketNumber,
         customerName: body.customerName,
-        customerEmail: body.customerEmail,
+        customerEmail: String(body.customerEmail || "").trim(),
         customerPhone: body.customerPhone || null,
         subject: body.subject,
         description: body.description,
@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest) {
   const existing = await prisma.erpTicket.findUnique({ where: { id: body.id } })
   const updateData: any = {
     customerName: body.customerName,
-    customerEmail: body.customerEmail,
+    customerEmail: String(body.customerEmail ?? "").trim(),
     customerPhone: body.customerPhone,
     subject: body.subject,
     description: body.description,

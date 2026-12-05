@@ -131,7 +131,7 @@ export function TicketsManager() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!customerName || !customerEmail || !subject || !description) return
+    if (!customerName || !subject || !description) return
     setSaving(true)
 
     try {
@@ -142,7 +142,7 @@ export function TicketsManager() {
           body: JSON.stringify({
             id: editingTicket.id,
             customerName,
-            customerEmail,
+            customerEmail: customerEmail.trim(),
             customerPhone,
             subject,
             description,
@@ -161,7 +161,7 @@ export function TicketsManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             customerName,
-            customerEmail,
+            customerEmail: customerEmail.trim(),
             customerPhone,
             subject,
             description,
@@ -568,26 +568,14 @@ export function TicketsManager() {
                   className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#86868b]">Email *</label>
-                  <input
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    required
-                    type="email"
-                    className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#86868b]">Phone</label>
-                  <input
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="03…"
-                    className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-[12px] font-medium text-[#86868b]">Phone</label>
+                <input
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="03…"
+                  className="w-full h-10 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-[12px] font-medium text-[#86868b]">Subject *</label>
@@ -741,7 +729,9 @@ export function TicketsManager() {
                         )}
                       <div className="pt-1.5 border-t border-black/[0.05] space-y-1">
                         <p className="text-[10px] font-medium text-[#86868b]">Customer</p>
-                        <p className="text-[11px] truncate text-[#1d1d1f]">{viewTicket.customerEmail}</p>
+                        {viewTicket.customerEmail ? (
+                          <p className="text-[11px] truncate text-[#1d1d1f]">{viewTicket.customerEmail}</p>
+                        ) : null}
                         {viewTicket.customerPhone && (
                           <p className="text-[11px] text-[#1d1d1f]">{viewTicket.customerPhone}</p>
                         )}
