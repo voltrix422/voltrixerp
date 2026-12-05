@@ -10,6 +10,7 @@ import { ensureInventoryStockForModel } from "@/lib/ensure-model-stock-link"
 import { restoreManualInventoryByStockId } from "@/lib/manual-inventory-server"
 import {
   buildUnifiedInventoryGroups,
+  unifiedGroupFaulty,
   unifiedGroupInStock,
   unifiedGroupTotal,
 } from "@/lib/unified-inventory-groups"
@@ -116,6 +117,7 @@ export async function GET(req: NextRequest) {
         model: m.model,
         qty: m.qty,
         availableQty: m.availableQty,
+        faultyQty: m.faultyQty,
         unit: m.unit,
         notes: m.notes,
         inventoryStockId: m.inventoryStockId,
@@ -128,10 +130,12 @@ export async function GET(req: NextRequest) {
         unitDtos,
         manualItems,
         stock.map((s) => ({
+          id: s.id,
           description: s.description,
           name: s.name,
           availableQty: s.availableQty,
           receivedQty: s.receivedQty,
+          faultyQty: s.faultyQty,
           unit: s.unit,
           poType: s.poType,
         })),
@@ -152,6 +156,7 @@ export async function GET(req: NextRequest) {
           let stockId =
             group.units.find((u) => u.inventoryStockId)?.inventoryStockId ??
             manual?.inventoryStockId ??
+            group.stockOnly?.stockId ??
             null
 
           if (group.modelKey && (inStock > 0 || manual)) {
@@ -181,6 +186,7 @@ export async function GET(req: NextRequest) {
             productDescription,
             quantity: inStock,
             inStock,
+            faultyQty: Math.max(Number(manual?.faultyQty) || 0, unifiedGroupFaulty(group)),
             totalUnits,
             unit,
             model: group.modelKey,

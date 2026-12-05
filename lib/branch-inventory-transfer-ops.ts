@@ -55,13 +55,15 @@ export async function collapseMatchingBranchInventoryRows(
   const keeper = matches[0]
   const extras = matches.slice(1)
   const extraQty = extras.reduce((sum, row) => sum + Number(row.quantity || 0), 0)
+  const extraFaulty = extras.reduce((sum, row) => sum + Number(row.faultyQty || 0), 0)
 
   await prisma.$transaction(async (tx) => {
-    if (extraQty !== 0) {
+    if (extraQty !== 0 || extraFaulty !== 0) {
       await tx.erpBranchInventory.update({
         where: { id: keeper.id },
         data: {
           quantity: { increment: extraQty },
+          faultyQty: { increment: extraFaulty },
           inventoryId: match.inventoryId || keeper.inventoryId,
         },
       })
@@ -83,8 +85,11 @@ export async function upsertBranchInventoryAssignment(params: {
   unit: string
   assignedBy: string
   notes?: string
+  faultyQty?: number
 }) {
   const productDescription = params.productDescription.trim()
+  const sellableQty = Number(params.quantity) || 0
+  const faultyQty = Number(params.faultyQty) || 0
   const existing = await collapseMatchingBranchInventoryRows(params.branchId, {
     inventoryId: params.inventoryId,
     productDescription,
@@ -94,7 +99,8 @@ export async function upsertBranchInventoryAssignment(params: {
     return prisma.erpBranchInventory.update({
       where: { id: existing.id },
       data: {
-        quantity: { increment: params.quantity },
+        quantity: { increment: sellableQty },
+        faultyQty: { increment: faultyQty },
         inventoryId: params.inventoryId || existing.inventoryId,
         assignedBy: params.assignedBy,
         notes: params.notes?.trim() || existing.notes,
@@ -107,12 +113,19 @@ export async function upsertBranchInventoryAssignment(params: {
       branchId: params.branchId,
       inventoryId: params.inventoryId,
       productDescription,
-      quantity: params.quantity,
+      quantity: sellableQty,
+      faultyQty,
       unit: params.unit,
       assignedBy: params.assignedBy,
       notes: params.notes?.trim() || "",
     },
   })
+}
+
+export type TransferStockKind = "sellable" | "faulty"
+
+function isFaultyStockKind(kind?: string | null): boolean {
+  return String(kind || "").trim().toLowerCase() === "faulty"
 }
 
 export function buildBranchTransferNote(params: {
@@ -125,8 +138,10 @@ export function buildBranchTransferNote(params: {
   toBranchCode: string
   transferredBy: string
   userNote?: string
+  stockKind?: TransferStockKind
 }) {
-  const base = `Sent ${params.quantity} ${params.unit} of "${params.productDescription}" from ${params.fromBranchName} (${params.fromBranchCode}) to ${params.toBranchName} (${params.toBranchCode}) by ${params.transferredBy}.`
+  const kindPrefix = isFaultyStockKind(params.stockKind) ? "Faulty · " : ""
+  const base = `${kindPrefix}Sent ${params.quantity} ${params.unit} of "${params.productDescription}" from ${params.fromBranchName} (${params.fromBranchCode}) to ${params.toBranchName} (${params.toBranchCode}) by ${params.transferredBy}.`
   const trimmed = params.userNote?.trim()
   return trimmed ? `${base} Note: ${trimmed}` : base
 }
@@ -145,6 +160,7 @@ export async function saveBranchTransferRecord(data: {
   note: string
   transferredBy: string
   transferBatchId?: string | null
+  stockKind?: TransferStockKind
 }) {
   await prisma.erpBranchInventoryTransfer.create({
     data: {
@@ -159,6 +175,7 @@ export async function saveBranchTransferRecord(data: {
       quantity: data.quantity,
       unit: data.unit,
       note: data.note,
+      stockKind: isFaultyStockKind(data.stockKind) ? "faulty" : "sellable",
       transferredBy: data.transferredBy,
       transferBatchId: data.transferBatchId || null,
     },
@@ -171,6 +188,7 @@ export type BatchTransferLineResult = {
   quantity: number
   unit: string
   userNote?: string
+  stockKind?: TransferStockKind
 }
 
 export async function saveCombinedBatchTransferRecord(params: {
@@ -184,6 +202,7 @@ export async function saveCombinedBatchTransferRecord(params: {
   systemNotes?: string
   lines: BatchTransferLineResult[]
   transferBatchId?: string
+  stockKind?: TransferStockKind
 }) {
   if (params.lines.length === 0) return null
 
@@ -210,6 +229,7 @@ export async function saveCombinedBatchTransferRecord(params: {
           toBranchCode: params.toBranchCode,
           transferredBy: params.transferredBy,
           userNote: params.lines[0].userNote || params.systemNotes,
+          stockKind: params.stockKind,
         })
       : buildBatchTransferSummary({
           fromBranchName: params.fromBranchName,
@@ -237,9 +257,12 @@ export async function saveCombinedBatchTransferRecord(params: {
     productDescription,
     quantity: params.lines.length === 1 ? params.lines[0].quantity : totalQty,
     unit: params.lines.length === 1 ? params.lines[0].unit : unit,
-    note,
+    note: isFaultyStockKind(params.stockKind) && !note.startsWith("Faulty")
+      ? `Faulty · ${note}`
+      : note,
     transferredBy: params.transferredBy,
     transferBatchId,
+    stockKind: params.stockKind,
   })
 
   return transferBatchId
@@ -252,6 +275,51 @@ export type DispatchLineInput = {
   quantity: number
   unit?: string
   userNote?: string
+  stockKind?: TransferStockKind
+}
+
+async function adjustHqFaultyQty(params: {
+  inventoryId: string
+  model?: string
+  delta: number
+}) {
+  const qty = Math.abs(params.delta)
+  if (qty <= 0) return
+  const stock = await prisma.erpInventoryStock.findUnique({ where: { id: params.inventoryId } })
+  const manual =
+    (await prisma.erpManualInventoryItem.findFirst({
+      where: { inventoryStockId: params.inventoryId },
+    })) ||
+    (params.model
+      ? await prisma.erpManualInventoryItem.findFirst({ where: { model: params.model } })
+      : null)
+
+  const current = Number(manual?.faultyQty ?? stock?.faultyQty ?? 0)
+  if (params.delta < 0 && current < qty) {
+    throw new Error(`Insufficient faulty qty (available: ${current})`)
+  }
+  const next = Math.max(0, current + params.delta)
+
+  if (manual) {
+    await prisma.erpManualInventoryItem.update({
+      where: { id: manual.id },
+      data: { faultyQty: next },
+    })
+    const stockId = manual.inventoryStockId || params.inventoryId
+    if (stockId) {
+      await prisma.erpInventoryStock.update({
+        where: { id: stockId },
+        data: { faultyQty: next },
+      }).catch(() => {})
+    }
+    return
+  }
+
+  if (!stock) throw new Error("Stock item not found for faulty transfer")
+  await prisma.erpInventoryStock.update({
+    where: { id: stock.id },
+    data: { faultyQty: next },
+  })
 }
 
 export async function executeDispatchLine(params: {
@@ -267,6 +335,7 @@ export async function executeDispatchLine(params: {
 }) {
   const { line, destinationBranchId, destinationBranchCode, assignedBy } = params
   const quantity = line.quantity
+  const stockKind: TransferStockKind = isFaultyStockKind(line.stockKind) ? "faulty" : "sellable"
 
   let stockId = line.inventoryId?.trim() || ""
   let modelKey = line.model?.trim() || ""
@@ -317,6 +386,85 @@ export async function executeDispatchLine(params: {
   }
 
   const serialInStock = modelKey ? await countInStockSerialsForModel(modelKey) : 0
+
+  if (stockKind === "faulty") {
+    const destinationBranch = await prisma.erpBranch.findUnique({
+      where: { id: destinationBranchId },
+    })
+    if (!destinationBranch) throw new Error("Destination branch not found")
+
+    await adjustHqFaultyQty({
+      inventoryId: stockId,
+      model: modelKey || manualItem?.model,
+      delta: -quantity,
+    })
+
+    const originNote = `Faulty from ${params.fromBranchName} (${params.fromBranchCode})`
+    await upsertBranchInventoryAssignment({
+      branchId: destinationBranchId,
+      inventoryId: stockId,
+      productDescription: manualItem?.model || inventory.description,
+      quantity: 0,
+      faultyQty: quantity,
+      unit: line.unit || inventory.unit,
+      assignedBy,
+      notes: originNote,
+    })
+
+    const transferNote = buildBranchTransferNote({
+      quantity,
+      unit: line.unit || inventory.unit,
+      productDescription: inventory.description,
+      fromBranchName: params.fromBranchName,
+      fromBranchCode: params.fromBranchCode,
+      toBranchName: destinationBranch.name,
+      toBranchCode: destinationBranch.code,
+      transferredBy: assignedBy,
+      userNote: line.userNote || params.systemNotes,
+      stockKind: "faulty",
+    })
+
+    await prisma.erpInventoryHistory.create({
+      data: {
+        itemDescription: inventory.description,
+        transactionType: "assigned_to_branch_faulty",
+        quantity: -quantity,
+        unit: line.unit || inventory.unit,
+        referenceType: "branch",
+        referenceId: destinationBranchId,
+        referenceNumber: destinationBranchCode || destinationBranch.code,
+        notes: transferNote,
+        createdBy: assignedBy,
+      },
+    })
+
+    if (!params.skipTransferHistory) {
+      await saveBranchTransferRecord({
+        fromBranchId: params.fromBranchId || null,
+        fromBranchName: params.fromBranchName,
+        fromBranchCode: params.fromBranchCode,
+        toBranchId: destinationBranch.id,
+        toBranchName: destinationBranch.name,
+        toBranchCode: destinationBranch.code,
+        inventoryId: stockId,
+        productDescription: manualItem?.model || inventory.description,
+        quantity,
+        unit: line.unit || inventory.unit,
+        note: transferNote,
+        transferredBy: assignedBy,
+        stockKind: "faulty",
+      })
+    }
+
+    return {
+      productDescription: inventory.description,
+      quantity,
+      inventoryId: stockId,
+      unit: line.unit || inventory.unit,
+      userNote: line.userNote,
+      stockKind: "faulty" as const,
+    }
+  }
 
   // Manual availableQty is warehouse truth; do not cap dispatch to SN count alone.
   let effectiveAvailable = inventory.availableQty
@@ -437,6 +585,7 @@ export async function executeDispatchLine(params: {
     inventoryId: stockId,
     unit: line.unit || inventory.unit,
     userNote: line.userNote,
+    stockKind: "sellable" as const,
   }
 }
 
@@ -444,6 +593,7 @@ export type TransferLineInput = {
   fromBranchInventoryId: string
   quantity: number
   userNote?: string
+  stockKind?: TransferStockKind
 }
 
 export async function executeTransferLine(params: {
@@ -454,6 +604,7 @@ export async function executeTransferLine(params: {
 }) {
   const { line, toBranchId, transferredBy } = params
   const quantity = line.quantity
+  const stockKind: TransferStockKind = isFaultyStockKind(line.stockKind) ? "faulty" : "sellable"
 
   const source = await prisma.erpBranchInventory.findUnique({
     where: { id: line.fromBranchInventoryId },
@@ -464,7 +615,14 @@ export async function executeTransferLine(params: {
   if (source.branchId === toBranchId) {
     throw new Error("Destination branch must be different")
   }
-  if (source.quantity < quantity) {
+  const sourceFaulty = Number(source.faultyQty) || 0
+  if (stockKind === "faulty") {
+    if (sourceFaulty < quantity) {
+      throw new Error(
+        `Insufficient faulty qty for "${source.productDescription}" (available: ${sourceFaulty})`,
+      )
+    }
+  } else if (source.quantity < quantity) {
     throw new Error(
       `Insufficient quantity for "${source.productDescription}" (available: ${source.quantity})`,
     )
@@ -491,6 +649,7 @@ export async function executeTransferLine(params: {
     toBranchCode: destinationBranch.code,
     transferredBy,
     userNote: line.userNote,
+    stockKind,
   })
 
   const existingDestination = await collapseMatchingBranchInventoryRows(toBranchId, {
@@ -499,38 +658,76 @@ export async function executeTransferLine(params: {
   })
 
   await prisma.$transaction(async (tx) => {
-    await tx.erpBranchInventory.update({
-      where: { id: line.fromBranchInventoryId },
-      data: { quantity: { decrement: quantity } },
-    })
+    if (stockKind === "faulty") {
+      await tx.erpBranchInventory.update({
+        where: { id: line.fromBranchInventoryId },
+        data: { faultyQty: { decrement: quantity } },
+      })
+    } else {
+      await tx.erpBranchInventory.update({
+        where: { id: line.fromBranchInventoryId },
+        data: { quantity: { decrement: quantity } },
+      })
+    }
 
     if (destinationBranch.type === "main_warehouse") {
-      const restoredManual = await restoreManualInventoryByStockId(
-        source.inventoryId,
-        quantity,
-        tx,
-      )
-      if (restoredManual) {
-        await tx.erpInventoryStock.update({
-          where: { id: source.inventoryId },
-          data: { allocatedQty: { decrement: quantity } },
+      if (stockKind === "faulty") {
+        const manual = await tx.erpManualInventoryItem.findFirst({
+          where: { inventoryStockId: source.inventoryId },
         })
+        if (manual) {
+          const next = (Number(manual.faultyQty) || 0) + quantity
+          await tx.erpManualInventoryItem.update({
+            where: { id: manual.id },
+            data: { faultyQty: next },
+          })
+          if (manual.inventoryStockId) {
+            await tx.erpInventoryStock.update({
+              where: { id: manual.inventoryStockId },
+              data: { faultyQty: next },
+            })
+          }
+        } else {
+          await tx.erpInventoryStock.update({
+            where: { id: source.inventoryId },
+            data: { faultyQty: { increment: quantity } },
+          })
+        }
       } else {
-        await tx.erpInventoryStock.update({
-          where: { id: source.inventoryId },
-          data: {
-            availableQty: { increment: quantity },
-            allocatedQty: { decrement: quantity },
-          },
-        })
+        const restoredManual = await restoreManualInventoryByStockId(
+          source.inventoryId,
+          quantity,
+          tx,
+        )
+        if (restoredManual) {
+          await tx.erpInventoryStock.update({
+            where: { id: source.inventoryId },
+            data: { allocatedQty: { decrement: quantity } },
+          })
+        } else {
+          await tx.erpInventoryStock.update({
+            where: { id: source.inventoryId },
+            data: {
+              availableQty: { increment: quantity },
+              allocatedQty: { decrement: quantity },
+            },
+          })
+        }
       }
     } else if (existingDestination) {
       await tx.erpBranchInventory.update({
         where: { id: existingDestination.id },
-        data: {
-          quantity: { increment: quantity },
-          inventoryId: source.inventoryId,
-        },
+        data:
+          stockKind === "faulty"
+            ? {
+                faultyQty: { increment: quantity },
+                inventoryId: source.inventoryId,
+                notes: `Faulty from ${sourceBranch?.name || "branch"} (${sourceBranch?.code || ""})`,
+              }
+            : {
+                quantity: { increment: quantity },
+                inventoryId: source.inventoryId,
+              },
       })
     } else {
       await tx.erpBranchInventory.create({
@@ -538,10 +735,14 @@ export async function executeTransferLine(params: {
           branchId: toBranchId,
           inventoryId: source.inventoryId,
           productDescription: source.productDescription,
-          quantity,
+          quantity: stockKind === "faulty" ? 0 : quantity,
+          faultyQty: stockKind === "faulty" ? quantity : 0,
           unit: source.unit,
           assignedBy: transferredBy,
-          notes: line.userNote?.trim() || "",
+          notes:
+            stockKind === "faulty"
+              ? `Faulty from ${sourceBranch?.name || "branch"} (${sourceBranch?.code || ""})`
+              : line.userNote?.trim() || "",
         },
       })
     }
@@ -574,6 +775,7 @@ export async function executeTransferLine(params: {
           quantity,
           unit: source.unit,
           note: transferNote,
+          stockKind,
           transferredBy,
         },
       })
@@ -583,7 +785,11 @@ export async function executeTransferLine(params: {
   const updatedSource = await prisma.erpBranchInventory.findUnique({
     where: { id: line.fromBranchInventoryId },
   })
-  if (updatedSource && updatedSource.quantity <= 0) {
+  if (
+    updatedSource &&
+    updatedSource.quantity <= 0 &&
+    (Number(updatedSource.faultyQty) || 0) <= 0
+  ) {
     await prisma.erpBranchInventory.delete({ where: { id: line.fromBranchInventoryId } })
   }
 
@@ -593,5 +799,6 @@ export async function executeTransferLine(params: {
     inventoryId: source.inventoryId,
     unit: source.unit,
     userNote: line.userNote,
+    stockKind,
   }
 }

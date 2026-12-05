@@ -7,6 +7,8 @@ import {
   restoreManualQtyFromFaulty,
   restoreSerialFromFaulty,
   restoreStockQtyFromFaulty,
+  type FaultyBranchHolding,
+  type FaultyBranchMove,
   type FaultyInventoryGroup,
 } from "@/lib/faulty-inventory"
 import { getSession } from "@/lib/auth"
@@ -26,6 +28,9 @@ function formatDate(iso?: string) {
 export function FaultyInventoryTab() {
   const { toast } = useToast()
   const [groups, setGroups] = useState<FaultyInventoryGroup[]>([])
+  const [branchHoldings, setBranchHoldings] = useState<FaultyBranchHolding[]>([])
+  const [receivedAtHq, setReceivedAtHq] = useState<FaultyBranchMove[]>([])
+  const [sentFromHq, setSentFromHq] = useState<FaultyBranchMove[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({})
@@ -44,6 +49,9 @@ export function FaultyInventoryTab() {
     try {
       const data = await getFaultyInventory()
       setGroups(data.groups)
+      setBranchHoldings(data.branchHoldings || [])
+      setReceivedAtHq(data.receivedAtHq || [])
+      setSentFromHq(data.sentFromHq || [])
     } catch {
       toast({ title: "Error", message: "Could not load faulty/damaged inventory.", type: "error" })
     } finally {
@@ -251,6 +259,9 @@ export function FaultyInventoryTab() {
           document.body,
         )}
 
+      <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+        Main warehouse
+      </p>
       {filtered.length === 0 ? (
         <p className="text-[13px] text-[#86868b] py-10 text-center rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))]">
           No faulty or damaged items recorded yet.
@@ -336,6 +347,97 @@ export function FaultyInventoryTab() {
               </div>
             )
           })}
+        </div>
+      )}
+
+      {branchHoldings.length > 0 && (
+        <div className="pt-2 space-y-2">
+          <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+            At branches
+          </p>
+          <div className="overflow-hidden rounded-[16px] bg-white shadow-sm ring-1 ring-black/[0.04] dark:bg-[hsl(var(--card))] dark:ring-white/10">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="border-b border-black/[0.06] text-left text-[11px] text-[#86868b] dark:border-white/10">
+                  <th className="px-4 py-2.5 font-medium">Branch</th>
+                  <th className="px-4 py-2.5 font-medium">Product</th>
+                  <th className="px-4 py-2.5 font-medium text-right">Faulty</th>
+                  <th className="px-4 py-2.5 font-medium">From / note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {branchHoldings.map((row) => (
+                  <tr key={`${row.branchId}-${row.productDescription}`} className="border-b border-black/[0.04] last:border-0">
+                    <td className="px-4 py-2.5">
+                      <p className="font-medium">{row.branchName}</p>
+                      <p className="text-[11px] text-[#aeaeb2]">{row.branchCode}</p>
+                    </td>
+                    <td className="px-4 py-2.5">{row.productDescription}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-[#9a6700]">
+                      {row.qty} {row.unit}
+                    </td>
+                    <td className="px-4 py-2.5 text-[12px] text-[#86868b]">{row.originNote || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {(receivedAtHq.length > 0 || sentFromHq.length > 0) && (
+        <div className="pt-2 space-y-2">
+          <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+            Branch faulty received / sent
+          </p>
+          <div className="overflow-hidden rounded-[16px] bg-white shadow-sm ring-1 ring-black/[0.04] dark:bg-[hsl(var(--card))] dark:ring-white/10">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="border-b border-black/[0.06] text-left text-[11px] text-[#86868b] dark:border-white/10">
+                  <th className="px-4 py-2.5 font-medium">Direction</th>
+                  <th className="px-4 py-2.5 font-medium">Route</th>
+                  <th className="px-4 py-2.5 font-medium">Product</th>
+                  <th className="px-4 py-2.5 font-medium text-right">Qty</th>
+                  <th className="px-4 py-2.5 font-medium">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ...receivedAtHq.map((m) => ({ ...m, dir: "Received" as const })),
+                  ...sentFromHq.map((m) => ({ ...m, dir: "Sent" as const })),
+                ]
+                  .sort(
+                    (a, b) =>
+                      new Date(b.transferredAt).getTime() - new Date(a.transferredAt).getTime(),
+                  )
+                  .map((m) => (
+                    <tr key={m.id} className="border-b border-black/[0.04] last:border-0">
+                      <td className="px-4 py-2.5">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            m.dir === "Received"
+                              ? "bg-[#34c759]/15 text-[#248a3d]"
+                              : "bg-[#ff9f0a]/18 text-[#9a6700]"
+                          }`}
+                        >
+                          {m.dir}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-[12px] text-[#86868b]">
+                        {m.fromBranchName} → {m.toBranchName}
+                      </td>
+                      <td className="px-4 py-2.5">{m.productDescription}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">
+                        {m.quantity} {m.unit}
+                      </td>
+                      <td className="px-4 py-2.5 text-[12px] text-[#86868b]">
+                        {formatDate(m.transferredAt)}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

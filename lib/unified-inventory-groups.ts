@@ -100,7 +100,8 @@ export function buildUnifiedInventoryGroups(
 
     const inStock = Math.max(0, Number(stock.availableQty) || 0)
     const total = Math.max(inStock, Number(stock.receivedQty) || 0)
-    if (inStock <= 0 && total <= 0) continue
+    const faultyQty = Math.max(0, Number(stock.faultyQty) || 0)
+    if (inStock <= 0 && total <= 0 && faultyQty <= 0) continue
 
     groups.set(key, {
       modelKey: key,
@@ -109,7 +110,7 @@ export function buildUnifiedInventoryGroups(
       stockOnly: {
         inStock,
         total,
-        faultyQty: Math.max(0, Number(stock.faultyQty) || 0),
+        faultyQty,
         unit: stock.unit?.trim() || "pcs",
         isManual: false,
         stockId: stock.id,

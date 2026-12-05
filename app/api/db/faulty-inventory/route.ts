@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import {
+  listFaultyBranchContext,
   listFaultyInventoryGroups,
   markSerialUnitFaulty,
   moveManualQtyToFaulty,
@@ -16,9 +17,18 @@ export async function GET() {
   for (const row of labels) {
     if (row.model && row.displayName) labelMap[row.model] = row.displayName
   }
-  const groups = await listFaultyInventoryGroups(labelMap)
+  const [groups, branch] = await Promise.all([
+    listFaultyInventoryGroups(labelMap),
+    listFaultyBranchContext(),
+  ])
   const totalFaultyQty = groups.reduce((sum, g) => sum + g.faultyQty, 0)
-  return NextResponse.json({ groups, totalFaultyQty })
+  return NextResponse.json({
+    groups,
+    totalFaultyQty,
+    branchHoldings: branch.holdings,
+    receivedAtHq: branch.receivedAtHq,
+    sentFromHq: branch.sentFromHq,
+  })
 }
 
 export async function POST(req: NextRequest) {

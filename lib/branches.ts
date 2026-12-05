@@ -104,6 +104,7 @@ export interface BranchInventory {
   inventoryId: string
   productDescription: string
   quantity: number
+  faultyQty?: number
   unit: string
   assignedAt: string
   assignedBy: string
@@ -176,6 +177,7 @@ export async function getBranchInventory(branchId: string): Promise<BranchInvent
       inventoryId: r.inventoryId as string,
       productDescription: r.productDescription as string,
       quantity: r.quantity as number,
+      faultyQty: Number(r.faultyQty) || 0,
       unit: r.unit as string,
       assignedAt: r.assignedAt as string,
       assignedBy: r.assignedBy as string,
@@ -204,6 +206,7 @@ export interface BranchInventoryTransfer {
   quantity: number
   unit: string
   note: string
+  stockKind?: string | null
   transferredBy: string
   transferredAt: string
   transferBatchId?: string | null
@@ -227,6 +230,7 @@ export async function getBranchTransferHistory(branchId: string): Promise<Branch
       quantity: r.quantity as number,
       unit: r.unit as string,
       note: r.note as string,
+      stockKind: (r.stockKind as string | null | undefined) ?? "sellable",
       transferredBy: r.transferredBy as string,
       transferredAt: r.transferredAt as string,
       transferBatchId: (r.transferBatchId as string | null | undefined) ?? null,
@@ -288,6 +292,7 @@ export type BatchTransferLine = {
   quantity: number
   unit?: string
   userNote?: string
+  stockKind?: "sellable" | "faulty"
 }
 
 export type BranchTransferRequestLine = {

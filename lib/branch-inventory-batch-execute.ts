@@ -85,6 +85,7 @@ export async function executeBatchBranchInventoryTransfer(body: BatchTransferReq
           quantity: result.quantity,
           unit: result.unit,
           userNote: dispatchLine.userNote,
+          stockKind: result.stockKind || dispatchLine.stockKind,
         })
         results.push({ ok: true, ...result })
       } else if (mode === "transfer") {
@@ -116,6 +117,7 @@ export async function executeBatchBranchInventoryTransfer(body: BatchTransferReq
           quantity: result.quantity,
           unit: result.unit,
           userNote: transferLine.userNote,
+          stockKind: result.stockKind || transferLine.stockKind,
         })
         results.push({
           ok: true,
@@ -151,7 +153,9 @@ export async function executeBatchBranchInventoryTransfer(body: BatchTransferReq
     const sourceBranch = resolvedFromBranchId
       ? await prisma.erpBranch.findUnique({ where: { id: resolvedFromBranchId } })
       : null
-    transferBatchId = await saveCombinedBatchTransferRecord({
+    const sellableLines = successfulLines.filter((l) => l.stockKind !== "faulty")
+    const faultyLines = successfulLines.filter((l) => l.stockKind === "faulty")
+    const sharedBatch = {
       fromBranchId: resolvedFromBranchId,
       fromBranchName: sourceBranch?.name || fromBranchName || "Main warehouse",
       fromBranchCode: sourceBranch?.code || fromBranchCode || "MAIN",
@@ -160,8 +164,21 @@ export async function executeBatchBranchInventoryTransfer(body: BatchTransferReq
       toBranchCode: destinationBranch.code,
       transferredBy: actor,
       systemNotes,
-      lines: successfulLines,
-    })
+    }
+    if (sellableLines.length > 0) {
+      transferBatchId = await saveCombinedBatchTransferRecord({
+        ...sharedBatch,
+        lines: sellableLines,
+        stockKind: "sellable",
+      })
+    }
+    if (faultyLines.length > 0) {
+      transferBatchId = await saveCombinedBatchTransferRecord({
+        ...sharedBatch,
+        lines: faultyLines,
+        stockKind: "faulty",
+      })
+    }
   } else if (successfulLines.length === 1 && mode === "dispatch") {
     const latest = await prisma.erpBranchInventoryTransfer.findFirst({
       where: { toBranchId: destinationBranch.id },

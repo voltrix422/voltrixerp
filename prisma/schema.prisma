@@ -681,6 +681,8 @@ model ErpBranchInventoryTransfer {
   quantity           Float
   unit               String
   note               String   @default("")
+  /** "sellable" | "faulty" — faulty never mixes into sellable stock. */
+  stockKind          String   @default("sellable") @map("stock_kind")
   transferredBy      String   @map("transferred_by")
   transferredAt      DateTime @default(now()) @map("transferred_at")
   transferBatchId    String?  @map("transfer_batch_id")

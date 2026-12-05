@@ -291,35 +291,70 @@ export function BranchDetailView({ branch, branches, onBack, onEdit, onDelete }:
   }
 
   const bulkTransferProducts: BulkTransferProduct[] = isMainWarehouse
-    ? inventory
-        .filter((item) => (item.inStock ?? item.quantity) > 0)
-        .map((item) => {
-          const stockId =
-            item.inventoryId && !item.inventoryId.startsWith("wh:") ? item.inventoryId : undefined
-          return {
+    ? [
+        ...inventory
+          .filter((item) => (item.inStock ?? item.quantity) > 0)
+          .map((item) => {
+            const stockId =
+              item.inventoryId && !item.inventoryId.startsWith("wh:") ? item.inventoryId : undefined
+            return {
+              id: item.id,
+              label: item.itemName || item.productDescription || item.model || "Item",
+              sublabel: [item.model, item.isManual ? "Manual" : null].filter(Boolean).join(" · "),
+              model: item.model,
+              productName: item.itemName,
+              maxQty: item.inStock ?? item.quantity,
+              unit: item.unit || "pcs",
+              inventoryId: stockId,
+              selectable: true,
+              kind: "sellable" as const,
+            }
+          }),
+        ...inventory
+          .filter((item) => (Number(item.faultyQty) || 0) > 0)
+          .map((item) => {
+            const stockId =
+              item.inventoryId && !item.inventoryId.startsWith("wh:") ? item.inventoryId : undefined
+            return {
+              id: `faulty:${item.id}`,
+              label: item.itemName || item.productDescription || item.model || "Item",
+              sublabel: [item.model, item.isManual ? "Manual" : null].filter(Boolean).join(" · "),
+              model: item.model,
+              productName: item.itemName,
+              maxQty: Number(item.faultyQty) || 0,
+              unit: item.unit || "pcs",
+              inventoryId: stockId,
+              selectable: true,
+              kind: "faulty" as const,
+            }
+          }),
+      ].sort((a, b) => a.label.localeCompare(b.label))
+    : [
+        ...inventory
+          .filter((item) => item.quantity > 0)
+          .map((item) => ({
             id: item.id,
-            label: item.itemName || item.productDescription || item.model || "Item",
-            sublabel: [item.model, item.isManual ? "Manual" : null].filter(Boolean).join(" · "),
-            model: item.model,
-            productName: item.itemName,
-            maxQty: item.inStock ?? item.quantity,
+            label: item.productDescription || item.inventoryId,
+            sublabel: `${item.quantity} ${item.unit} available`,
+            maxQty: item.quantity,
             unit: item.unit || "pcs",
-            inventoryId: stockId,
+            fromBranchInventoryId: item.id,
             selectable: true,
-          }
-        })
-        .sort((a, b) => a.label.localeCompare(b.label))
-    : inventory
-        .filter((item) => item.quantity > 0)
-        .map((item) => ({
-          id: item.id,
-          label: item.productDescription || item.inventoryId,
-          sublabel: `${item.quantity} ${item.unit} available`,
-          maxQty: item.quantity,
-          unit: item.unit || "pcs",
-          fromBranchInventoryId: item.id,
-          selectable: true,
-        }))
+            kind: "sellable" as const,
+          })),
+        ...inventory
+          .filter((item) => (Number(item.faultyQty) || 0) > 0)
+          .map((item) => ({
+            id: `faulty:${item.id}`,
+            label: item.productDescription || item.inventoryId,
+            sublabel: `${item.faultyQty} ${item.unit} faulty`,
+            maxQty: Number(item.faultyQty) || 0,
+            unit: item.unit || "pcs",
+            fromBranchInventoryId: item.id,
+            selectable: true,
+            kind: "faulty" as const,
+          })),
+      ]
 
   function openBulkTransfer(mode: "dispatch" | "transfer", preselectId?: string) {
     setBulkTransferMode(mode)
@@ -335,6 +370,7 @@ export function BranchDetailView({ branch, branches, onBack, onEdit, onDelete }:
       quantity: number
       unit?: string
       userNote?: string
+      stockKind?: "sellable" | "faulty"
     }>
   }) {
     const destination = branches.find((b) => b.id === payload.toBranchId)
@@ -774,7 +810,8 @@ export function BranchDetailView({ branch, branches, onBack, onEdit, onDelete }:
                   <thead>
                     <tr className="border-b border-black/[0.06] text-left text-[11px] text-[#86868b] dark:border-white/10">
                       <th className="px-4 py-2.5 font-medium">Item</th>
-                      <th className="px-4 py-2.5 font-medium text-right">Qty</th>
+                      <th className="px-4 py-2.5 font-medium text-right">Sellable</th>
+                      <th className="px-4 py-2.5 font-medium text-right">Faulty</th>
                       <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Added</th>
                       <th className="px-4 py-2.5 font-medium text-right w-16" />
                     </tr>
@@ -789,23 +826,39 @@ export function BranchDetailView({ branch, branches, onBack, onEdit, onDelete }:
                             {inv.model && (inv.itemName || inv.productDescription) ? (
                               <p className="truncate text-[11px] text-[#aeaeb2]">{inv.model}</p>
                             ) : null}
+                            {inv.notes?.includes("Faulty from") ? (
+                              <p className="truncate text-[11px] text-[#9a6700]">{inv.notes}</p>
+                            ) : null}
                           </td>
                           <td className="px-4 py-3 text-right tabular-nums font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                             {inv.quantity}
                             <span className="ml-1 text-[11px] font-normal text-[#aeaeb2]">{inv.unit || "pcs"}</span>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-[#9a6700]">
+                            {Number(inv.faultyQty) || 0}
+                            {(Number(inv.faultyQty) || 0) > 0 ? (
+                              <span className="ml-1 text-[11px] font-normal text-[#aeaeb2]">{inv.unit || "pcs"}</span>
+                            ) : (
+                              <span className="ml-1 text-[11px] font-normal text-[#aeaeb2]">—</span>
+                            )}
                           </td>
                           <td className="hidden px-4 py-3 text-[12px] text-[#86868b] sm:table-cell">
                             {inv.assignedAt ? new Date(inv.assignedAt).toLocaleDateString() : "—"}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex justify-end gap-0.5">
-                              {inv.quantity > 0 && (
+                              {(inv.quantity > 0 || (Number(inv.faultyQty) || 0) > 0) && (
                                 <button
                                   type="button"
                                   className="flex h-7 w-7 items-center justify-center rounded-full text-[#86868b] hover:bg-black/[0.06] hover:text-[#1d1d1f] cursor-pointer"
                                   title="Transfer"
                                   aria-label="Transfer"
-                                  onClick={() => openBulkTransfer("transfer", inv.id)}
+                                  onClick={() =>
+                                    openBulkTransfer(
+                                      "transfer",
+                                      inv.quantity > 0 ? inv.id : `faulty:${inv.id}`,
+                                    )
+                                  }
                                 >
                                   <ArrowRightLeft className="h-3.5 w-3.5" />
                                 </button>
@@ -902,12 +955,20 @@ export function BranchDetailView({ branch, branches, onBack, onEdit, onDelete }:
                           </td>
                           <td className="px-3 py-2 max-w-[240px]">
                             <span className="font-medium line-clamp-2">{productCell}</span>
-                            {entry.isBatch && (
-                              <Badge variant="info" className="mt-1 text-[9px] px-1 py-0">
-                                Batch
-                                {productFilter ? ` · ${displayQty} of this product` : ""}
-                              </Badge>
-                            )}
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {String(entry.stockKind || "").toLowerCase() === "faulty" ||
+                              String(entry.note || "").startsWith("Faulty") ? (
+                                <Badge className="text-[9px] px-1 py-0 bg-[#ff9f0a]/18 text-[#9a6700] border-0">
+                                  Faulty
+                                </Badge>
+                              ) : null}
+                              {entry.isBatch && (
+                                <Badge variant="info" className="text-[9px] px-1 py-0">
+                                  Batch
+                                  {productFilter ? ` · ${displayQty} of this product` : ""}
+                                </Badge>
+                              )}
+                            </div>
                           </td>
                           <td className="px-3 py-2 text-[hsl(var(--muted-foreground))] whitespace-nowrap">{route}</td>
                           <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">

@@ -480,3 +480,92 @@ export async function restoreStockQtyFromFaulty(params: {
 
   return { availableQty: nextAvailable, faultyQty: nextFaulty }
 }
+
+export type FaultyBranchHolding = {
+  branchId: string
+  branchName: string
+  branchCode: string
+  productDescription: string
+  qty: number
+  unit: string
+  originNote: string
+}
+
+export type FaultyBranchMove = {
+  id: string
+  fromBranchName: string
+  fromBranchCode: string
+  toBranchName: string
+  toBranchCode: string
+  productDescription: string
+  quantity: number
+  unit: string
+  transferredAt: string
+  transferredBy: string
+  note: string
+}
+
+export async function listFaultyBranchContext(): Promise<{
+  holdings: FaultyBranchHolding[]
+  receivedAtHq: FaultyBranchMove[]
+  sentFromHq: FaultyBranchMove[]
+}> {
+  const [branches, rows, transfers] = await Promise.all([
+    prisma.erpBranch.findMany({ select: { id: true, name: true, code: true, type: true } }),
+    prisma.erpBranchInventory.findMany({
+      where: { faultyQty: { gt: 0 } },
+      orderBy: { assignedAt: "desc" },
+    }),
+    prisma.erpBranchInventoryTransfer.findMany({
+      where: {
+        OR: [{ stockKind: "faulty" }, { note: { startsWith: "Faulty" } }],
+      },
+      orderBy: { transferredAt: "desc" },
+      take: 250,
+    }),
+  ])
+
+  const byId = new Map(branches.map((b) => [b.id, b]))
+  const main = branches.find((b) => b.type === "main_warehouse")
+
+  const holdings: FaultyBranchHolding[] = rows.map((row) => {
+    const branch = byId.get(row.branchId)
+    return {
+      branchId: row.branchId,
+      branchName: branch?.name || "Branch",
+      branchCode: branch?.code || "",
+      productDescription: row.productDescription,
+      qty: Number(row.faultyQty) || 0,
+      unit: row.unit || "pcs",
+      originNote: row.notes || "",
+    }
+  })
+
+  const receivedAtHq: FaultyBranchMove[] = []
+  const sentFromHq: FaultyBranchMove[] = []
+  for (const t of transfers) {
+    const move: FaultyBranchMove = {
+      id: t.id,
+      fromBranchName: t.fromBranchName,
+      fromBranchCode: t.fromBranchCode,
+      toBranchName: t.toBranchName,
+      toBranchCode: t.toBranchCode,
+      productDescription: t.productDescription,
+      quantity: t.quantity,
+      unit: t.unit,
+      transferredAt: t.transferredAt.toISOString(),
+      transferredBy: t.transferredBy,
+      note: t.note,
+    }
+    const toMain =
+      (main && (t.toBranchId === main.id || t.toBranchCode === main.code)) ||
+      /main warehouse/i.test(t.toBranchName)
+    const fromMain =
+      (main && (t.fromBranchId === main.id || t.fromBranchCode === main.code)) ||
+      /main warehouse/i.test(t.fromBranchName)
+    if (toMain) receivedAtHq.push(move)
+    else if (fromMain) sentFromHq.push(move)
+  }
+
+  return { holdings, receivedAtHq, sentFromHq }
+}

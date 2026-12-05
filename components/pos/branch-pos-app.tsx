@@ -13,6 +13,7 @@ import { getOrders, type Order } from "@/lib/orders"
 import { getQuotations, type Quotation } from "@/lib/quotations"
 import { isBranchPosDoc } from "@/lib/branch-pos"
 import { getPosSales, getPosStockProducts, type PosStockProduct } from "@/lib/pos"
+import { getBranchTransferHistory, type BranchInventoryTransfer } from "@/lib/branches"
 import { BranchPosSaleForm } from "@/components/pos/branch-pos-sale-form"
 import { BranchPosDocsList } from "@/components/pos/branch-pos-docs-list"
 import { BranchPosStockHistory } from "@/components/pos/branch-pos-stock-history"
@@ -36,6 +37,7 @@ export function BranchPosApp() {
   const [orders, setOrders] = useState<Order[]>([])
   const [quotations, setQuotations] = useState<Quotation[]>([])
   const [priceMap, setPriceMap] = useState<Map<string, CrmProductPrice>>(() => new Map())
+  const [transfers, setTransfers] = useState<BranchInventoryTransfer[]>([])
   const [showNewOrder, setShowNewOrder] = useState(false)
   const [showNewQuotation, setShowNewQuotation] = useState(false)
 
@@ -48,21 +50,46 @@ export function BranchPosApp() {
     [quotations, branchName, userName, branchId],
   )
 
+  const faultyTrailByKey = useMemo(() => {
+    const map = new Map<string, { from: string; to: string }>()
+    const isFaulty = (t: BranchInventoryTransfer) =>
+      String(t.stockKind || "").toLowerCase() === "faulty" ||
+      String(t.note || "").toLowerCase().startsWith("faulty")
+    const keyOf = (desc: string) => desc.trim().toLowerCase()
+    for (const t of transfers) {
+      if (!isFaulty(t)) continue
+      const key = keyOf(t.productDescription)
+      const incoming =
+        t.toBranchId === branchId ||
+        t.toBranchName === branchName ||
+        t.toBranchCode === (user?.location || "")
+      const outgoing =
+        t.fromBranchId === branchId || t.fromBranchName === branchName
+      const cur = map.get(key) || { from: "", to: "" }
+      if (incoming && !cur.from) cur.from = `${t.fromBranchName} (${t.fromBranchCode})`
+      if (outgoing && !cur.to) cur.to = `${t.toBranchName} (${t.toBranchCode})`
+      map.set(key, cur)
+    }
+    return map
+  }, [transfers, branchId, branchName, user?.location])
+
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [stock, saleRows, prices, orderRows, quotationRows] = await Promise.all([
+      const [stock, saleRows, prices, orderRows, quotationRows, transferRows] = await Promise.all([
         getPosStockProducts(true, branchId),
         getPosSales(undefined, branchId),
         getCrmProductPrices().catch(() => []),
         getOrders().catch(() => []),
         getQuotations().catch(() => []),
+        getBranchTransferHistory(branchId).catch(() => []),
       ])
       setProducts(stock)
       setSales(saleRows)
       setPriceMap(buildCrmPriceMap(prices))
       setOrders(orderRows)
       setQuotations(quotationRows)
+      setTransfers(transferRows)
     } finally {
       setLoading(false)
     }
@@ -189,6 +216,12 @@ export function BranchPosApp() {
                     <th className="text-right px-3 py-2.5">
                       {inventoryView === "faulty" ? "Faulty qty" : "Qty"}
                     </th>
+                    {inventoryView === "faulty" ? (
+                      <>
+                        <th className="text-left px-3 py-2.5">Came from</th>
+                        <th className="text-left px-3 py-2.5">Went to</th>
+                      </>
+                    ) : null}
                     {inventoryView === "stock" ? (
                       <>
                         <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.retail}</th>
@@ -215,6 +248,20 @@ export function BranchPosApp() {
                         }`}>
                           {inventoryView === "faulty" ? p.faultyQty || 0 : p.availableQty} {p.unit}
                         </td>
+                        {inventoryView === "faulty" ? (
+                          <>
+                            <td className="px-3 py-2.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                              {faultyTrailByKey.get((p.model || p.description || "").trim().toLowerCase())?.from ||
+                                faultyTrailByKey.get((p.description || "").trim().toLowerCase())?.from ||
+                                "At this branch"}
+                            </td>
+                            <td className="px-3 py-2.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                              {faultyTrailByKey.get((p.model || p.description || "").trim().toLowerCase())?.to ||
+                                faultyTrailByKey.get((p.description || "").trim().toLowerCase())?.to ||
+                                "—"}
+                            </td>
+                          </>
+                        ) : null}
                         {inventoryView === "stock" ? (
                           <>
                             <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "retail"))}</td>
@@ -229,7 +276,7 @@ export function BranchPosApp() {
                     : products.filter((p) => (p.faultyQty || 0) > 0)
                   ).length === 0 && (
                     <tr>
-                      <td colSpan={inventoryView === "stock" ? 5 : 2} className="px-3 py-10 text-center text-[hsl(var(--muted-foreground))]">
+                      <td colSpan={inventoryView === "stock" ? 5 : 4} className="px-3 py-10 text-center text-[hsl(var(--muted-foreground))]">
                         {inventoryView === "faulty"
                           ? "No faulty units at this branch"
                           : "No stock at this branch"}

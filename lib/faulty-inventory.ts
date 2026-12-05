@@ -30,9 +30,36 @@ async function postFaultyAction(body: Record<string, unknown>) {
   return data
 }
 
+export type FaultyBranchHolding = {
+  branchId: string
+  branchName: string
+  branchCode: string
+  productDescription: string
+  qty: number
+  unit: string
+  originNote: string
+}
+
+export type FaultyBranchMove = {
+  id: string
+  fromBranchName: string
+  fromBranchCode: string
+  toBranchName: string
+  toBranchCode: string
+  productDescription: string
+  quantity: number
+  unit: string
+  transferredAt: string
+  transferredBy: string
+  note: string
+}
+
 export async function getFaultyInventory(): Promise<{
   groups: FaultyInventoryGroup[]
   totalFaultyQty: number
+  branchHoldings?: FaultyBranchHolding[]
+  receivedAtHq?: FaultyBranchMove[]
+  sentFromHq?: FaultyBranchMove[]
 }> {
   const res = await fetch("/api/db/faulty-inventory", { cache: "no-store" })
   if (!res.ok) throw new Error("Failed to load faulty inventory")

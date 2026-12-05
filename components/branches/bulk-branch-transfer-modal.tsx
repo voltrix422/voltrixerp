@@ -17,6 +17,7 @@ export type BulkTransferProduct = {
   fromBranchInventoryId?: string
   selectable?: boolean
   unselectableReason?: string
+  kind?: "sellable" | "faulty"
 }
 
 type LineState = {
@@ -62,6 +63,7 @@ type Props = {
       quantity: number
       unit?: string
       userNote?: string
+      stockKind?: "sellable" | "faulty"
     }>
   }) => Promise<void>
 }
@@ -170,10 +172,13 @@ export function BulkBranchTransferModal({
     [products],
   )
 
-  function selectAll() {
+  function selectAll(kind?: "sellable" | "faulty") {
     setLineState((prev) => {
       const next = { ...prev }
-      for (const p of selectableProducts) {
+      const targets = selectableProducts.filter((p) =>
+        kind ? (p.kind || "sellable") === kind : true,
+      )
+      for (const p of targets) {
         const cur = next[p.id] ?? { selected: false, qty: "", note: "" }
         next[p.id] = {
           ...cur,
@@ -185,10 +190,11 @@ export function BulkBranchTransferModal({
     })
   }
 
-  function clearSelection() {
+  function clearSelection(kind?: "sellable" | "faulty") {
     setLineState((prev) => {
       const next = { ...prev }
       for (const p of products) {
+        if (kind && (p.kind || "sellable") !== kind) continue
         if (next[p.id]) {
           next[p.id] = { ...next[p.id], selected: false }
         }
@@ -254,6 +260,7 @@ export function BulkBranchTransferModal({
         quantity,
         unit: product.unit,
         userNote: userNote || undefined,
+        stockKind: product.kind === "faulty" ? "faulty" : "sellable",
       })),
     })
   }
@@ -281,7 +288,7 @@ export function BulkBranchTransferModal({
             <p className="mt-0.5 text-[12px] text-[#86868b]">
               {requiresApproval
                 ? "Stock moves after approval. Each line saves its own transfer record."
-                : "Pick destination, select products, set qty. SN units link automatically when available."}
+                : "Pick destination, select sellable or faulty products, set qty. SN units link automatically when available."}
             </p>
           </div>
           <button
@@ -379,35 +386,14 @@ export function BulkBranchTransferModal({
               <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#86868b]">
                 Products · {selectedLines.length} selected · {visibleProducts.length} shown
               </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#aeaeb2]" />
-                  <input
-                    value={productSearch}
-                    onChange={(e) => setProductSearch(e.target.value)}
-                    placeholder="Search products…"
-                    className="h-8 w-[11rem] rounded-full border-0 bg-white pl-8 pr-3 text-[12px] shadow-sm ring-1 ring-black/[0.06] outline-none sm:w-[14rem] dark:bg-[hsl(var(--background))] dark:ring-white/10"
-                  />
-                </div>
-                {selectableProducts.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={selectAll}
-                      className="h-8 rounded-full bg-black/[0.06] px-3 text-[11px] font-semibold text-[#1d1d1f] cursor-pointer hover:bg-black/[0.09] dark:bg-white/10 dark:text-white"
-                    >
-                      Select all
-                    </button>
-                    <button
-                      type="button"
-                      onClick={clearSelection}
-                      disabled={selectedLines.length === 0}
-                      className="h-8 rounded-full bg-black/[0.06] px-3 text-[11px] font-semibold text-[#1d1d1f] cursor-pointer hover:bg-black/[0.09] disabled:opacity-40 dark:bg-white/10 dark:text-white"
-                    >
-                      Clear
-                    </button>
-                  </>
-                )}
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#aeaeb2]" />
+                <input
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder="Search products…"
+                  className="h-8 w-[11rem] rounded-full border-0 bg-white pl-8 pr-3 text-[12px] shadow-sm ring-1 ring-black/[0.06] outline-none sm:w-[14rem] dark:bg-[hsl(var(--background))] dark:ring-white/10"
+                />
               </div>
             </div>
 
@@ -416,95 +402,138 @@ export function BulkBranchTransferModal({
             ) : visibleProducts.length === 0 ? (
               <p className="py-10 text-center text-[13px] text-[#86868b]">No matches</p>
             ) : (
-              <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {visibleProducts.map((p) => {
-                    const state = lineState[p.id] ?? { selected: false, qty: "", note: "" }
-                    const disabled = p.selectable === false
-                    const qtyError =
-                      state.selected && !disabled ? getQtyValidationError(state.qty, p.maxQty) : null
-                    return (
-                      <div
-                        key={p.id}
-                        role={disabled ? undefined : "button"}
-                        tabIndex={disabled ? undefined : 0}
-                        className={`rounded-[16px] bg-white p-3 shadow-sm ring-1 transition-colors dark:bg-[hsl(var(--background))] ${
-                          state.selected
-                            ? "ring-[#1a9f9a] bg-[#1a9f9a]/[0.06]"
-                            : "ring-black/[0.05] dark:ring-white/10"
-                        } ${disabled ? "opacity-55" : "cursor-pointer hover:ring-[#1a9f9a]/40"}`}
-                        onClick={() => !disabled && toggleLine(p.id, p)}
-                        onKeyDown={(e) => {
-                          if (!disabled && (e.key === "Enter" || e.key === " ")) {
-                            e.preventDefault()
-                            toggleLine(p.id, p)
-                          }
-                        }}
-                      >
-                        <div className="flex items-start gap-2.5">
-                          <div
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                              state.selected
-                                ? "border-[#1a9f9a] bg-[#1a9f9a] text-white"
-                                : "border-black/15 dark:border-white/20"
-                            }`}
-                          >
-                            {state.selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[13px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
-                              {p.label}
-                            </p>
-                            {p.sublabel ? (
-                              <p className="truncate text-[11px] text-[#aeaeb2]">{p.sublabel}</p>
-                            ) : null}
-                            <p className="mt-1 text-[12px] tabular-nums font-medium text-[#1a9f9a]">
-                              {p.maxQty} {p.unit} available
-                            </p>
-                          </div>
-                        </div>
-                        {state.selected && (
-                          <div className="mt-3 space-y-2 border-t border-black/[0.05] pt-3 dark:border-white/10" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="number"
-                                min={1}
-                                max={p.maxQty}
-                                step={1}
-                                value={state.qty}
-                                onChange={(e) =>
-                                  updateLine(p.id, { qty: clampQtyInput(e.target.value, p.maxQty) })
-                                }
-                                onBlur={(e) =>
-                                  updateLine(p.id, { qty: clampQtyInput(e.target.value, p.maxQty) })
-                                }
-                                className={`h-9 w-20 rounded-[10px] border-0 bg-[#f2f2f7] px-2 text-center text-[13px] tabular-nums outline-none dark:bg-white/10 ${
-                                  qtyError ? "ring-1 ring-[#ff3b30]" : ""
-                                }`}
-                              />
-                              <button
-                                type="button"
-                                className="h-9 rounded-full bg-black/[0.06] px-3 text-[11px] font-semibold cursor-pointer dark:bg-white/10"
-                                onClick={() => updateLine(p.id, { qty: String(p.maxQty) })}
-                              >
-                                Max
-                              </button>
-                              {qtyError ? (
-                                <p className="text-[11px] text-[#ff3b30]">{qtyError}</p>
-                              ) : null}
-                            </div>
-                            <input
-                              value={state.note}
-                              onChange={(e) => updateLine(p.id, { note: e.target.value })}
-                              placeholder="Note (optional)"
-                              className="h-9 w-full rounded-[10px] border-0 bg-[#f2f2f7] px-3 text-[12px] outline-none dark:bg-white/10"
-                            />
+              <div className="min-h-0 flex-1 overflow-y-auto pr-1 space-y-5">
+                {(["sellable", "faulty"] as const).map((kind) => {
+                  const sectionProducts = visibleProducts.filter((p) => (p.kind || "sellable") === kind)
+                  if (sectionProducts.length === 0) return null
+                  const sectionSelectable = sectionProducts.filter((p) => p.selectable !== false)
+                  const accent = kind === "faulty" ? "#ff9f0a" : "#1a9f9a"
+                  return (
+                    <div key={kind}>
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                          {kind === "faulty" ? "Faulty (excluded from sellable)" : "Sellable"}
+                          <span className="ml-2 text-[11px] font-medium text-[#86868b]">
+                            {sectionProducts.length}
+                          </span>
+                        </p>
+                        {sectionSelectable.length > 0 && (
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => selectAll(kind)}
+                              className="h-7 rounded-full bg-black/[0.06] px-2.5 text-[11px] font-semibold text-[#1d1d1f] cursor-pointer hover:bg-black/[0.09] dark:bg-white/10 dark:text-white"
+                            >
+                              Select all
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => clearSelection(kind)}
+                              className="h-7 rounded-full bg-black/[0.06] px-2.5 text-[11px] font-semibold text-[#1d1d1f] cursor-pointer hover:bg-black/[0.09] dark:bg-white/10 dark:text-white"
+                            >
+                              Clear
+                            </button>
                           </div>
                         )}
                       </div>
-                    )
-                  })}
-                </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                        {sectionProducts.map((p) => {
+                          const state = lineState[p.id] ?? { selected: false, qty: "", note: "" }
+                          const disabled = p.selectable === false
+                          const qtyError =
+                            state.selected && !disabled ? getQtyValidationError(state.qty, p.maxQty) : null
+                          const selectedRing =
+                            kind === "faulty"
+                              ? "ring-[#ff9f0a] bg-[#ff9f0a]/[0.08]"
+                              : "ring-[#1a9f9a] bg-[#1a9f9a]/[0.06]"
+                          return (
+                            <div
+                              key={p.id}
+                              role={disabled ? undefined : "button"}
+                              tabIndex={disabled ? undefined : 0}
+                              className={`rounded-[16px] bg-white p-3 shadow-sm ring-1 transition-colors dark:bg-[hsl(var(--background))] ${
+                                state.selected ? selectedRing : "ring-black/[0.05] dark:ring-white/10"
+                              } ${disabled ? "opacity-55" : "cursor-pointer hover:ring-[#1a9f9a]/40"}`}
+                              onClick={() => !disabled && toggleLine(p.id, p)}
+                              onKeyDown={(e) => {
+                                if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                                  e.preventDefault()
+                                  toggleLine(p.id, p)
+                                }
+                              }}
+                            >
+                              <div className="flex items-start gap-2.5">
+                                <div
+                                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                                    state.selected
+                                      ? kind === "faulty"
+                                        ? "border-[#ff9f0a] bg-[#ff9f0a] text-white"
+                                        : "border-[#1a9f9a] bg-[#1a9f9a] text-white"
+                                      : "border-black/15 dark:border-white/20"
+                                  }`}
+                                >
+                                  {state.selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[13px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                                    {p.label}
+                                  </p>
+                                  {p.sublabel ? (
+                                    <p className="truncate text-[11px] text-[#aeaeb2]">{p.sublabel}</p>
+                                  ) : null}
+                                  <p
+                                    className="mt-1 text-[12px] tabular-nums font-medium"
+                                    style={{ color: accent }}
+                                  >
+                                    {p.maxQty} {p.unit} {kind === "faulty" ? "faulty" : "available"}
+                                  </p>
+                                </div>
+                              </div>
+                              {state.selected && (
+                                <div className="mt-3 space-y-2 border-t border-black/[0.05] pt-3 dark:border-white/10" onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      max={p.maxQty}
+                                      step={1}
+                                      value={state.qty}
+                                      onChange={(e) =>
+                                        updateLine(p.id, { qty: clampQtyInput(e.target.value, p.maxQty) })
+                                      }
+                                      onBlur={(e) =>
+                                        updateLine(p.id, { qty: clampQtyInput(e.target.value, p.maxQty) })
+                                      }
+                                      className={`h-9 w-20 rounded-[10px] border-0 bg-[#f2f2f7] px-2 text-center text-[13px] tabular-nums outline-none dark:bg-white/10 ${
+                                        qtyError ? "ring-1 ring-[#ff3b30]" : ""
+                                      }`}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="h-9 rounded-full bg-black/[0.06] px-3 text-[11px] font-semibold cursor-pointer dark:bg-white/10"
+                                      onClick={() => updateLine(p.id, { qty: String(p.maxQty) })}
+                                    >
+                                      Max
+                                    </button>
+                                    {qtyError ? (
+                                      <p className="text-[11px] text-[#ff3b30]">{qtyError}</p>
+                                    ) : null}
+                                  </div>
+                                  <input
+                                    value={state.note}
+                                    onChange={(e) => updateLine(p.id, { note: e.target.value })}
+                                    placeholder="Note (optional)"
+                                    className="h-9 w-full rounded-[10px] border-0 bg-[#f2f2f7] px-3 text-[12px] outline-none dark:bg-white/10"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>

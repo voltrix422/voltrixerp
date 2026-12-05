@@ -19,6 +19,7 @@ export type TransferHistoryDisplayEntry = {
   quantity: number
   unit: string
   note: string
+  stockKind?: string | null
   transferredBy: string
   transferredAt: string
   transferBatchId?: string | null
@@ -191,6 +192,14 @@ export function groupTransferHistoryForDisplay(
       quantity: isBatch ? totalQty : first.quantity,
       unit: isBatch ? unit : first.unit,
       note,
+      stockKind:
+        sorted.every(
+          (row) =>
+            String(row.stockKind || "").toLowerCase() === "faulty" ||
+            String(row.note || "").startsWith("Faulty"),
+        )
+          ? "faulty"
+          : first.stockKind || "sellable",
       transferredBy: first.transferredBy,
       transferredAt: first.transferredAt,
       transferBatchId: first.transferBatchId,
