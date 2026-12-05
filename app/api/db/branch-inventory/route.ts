@@ -163,7 +163,7 @@ export async function GET(req: NextRequest) {
             const ensured = await ensureInventoryStockForModel(group.modelKey, itemName, unit)
             stockId = ensured.stock.id
             if (manual) {
-              inStock = Math.max(manual.availableQty ?? 0, ensured.inStockCount)
+              inStock = Math.max(0, Number(manual.availableQty) || 0)
               await prisma.erpInventoryStock.update({
                 where: { id: stockId },
                 data: { availableQty: inStock },

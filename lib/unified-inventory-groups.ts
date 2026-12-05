@@ -159,7 +159,10 @@ export function unifiedGroupFaulty(group: UnifiedInventoryModelGroup): number {
 
 export function unifiedGroupInStock(group: UnifiedInventoryModelGroup): number {
   const serialInStock = group.units.filter((u) => u.status === "in_stock").length
-  // Manual / stock row is the warehouse quantity source of truth when present.
+  // Manual qty is warehouse truth — SN rows must not inflate sellable count.
+  if (group.stockOnly?.isManual) {
+    return Math.max(0, group.stockOnly.inStock)
+  }
   if (group.stockOnly) {
     return Math.max(group.stockOnly.inStock, serialInStock)
   }

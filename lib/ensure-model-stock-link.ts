@@ -56,8 +56,8 @@ export async function ensureInventoryStockForModel(
       where: { id: manualItem.inventoryStockId },
     })
     if (linked) {
-      // Manual availableQty is warehouse truth; SN count alone must not shrink stock.
-      const available = Math.max(Number(manualItem.availableQty) || 0, inStockCount)
+      // Manual availableQty is warehouse truth; SN count must not raise or shrink it.
+      const available = Math.max(0, Number(manualItem.availableQty) || 0)
       const stock = await prisma.erpInventoryStock.update({
         where: { id: linked.id },
         data: {
