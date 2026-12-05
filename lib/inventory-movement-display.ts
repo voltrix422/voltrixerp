@@ -133,6 +133,9 @@ export function getTrackPlaceLabel(m: InventoryMovementRow): string {
     return m.destination.includes("Main") ? m.destination : `Returned → ${m.destination}`
   }
   if (m.reference_type === "branch_pos_return") {
+    if (notesLookFaulty(m.notes, m.destination)) {
+      return `Returned to Faulty at ${m.location_label || m.destination}`
+    }
     return `Returned to ${m.destination}`
   }
   if (m.client_name && m.reference_type === "order" && !m.is_inbound) {
@@ -149,8 +152,20 @@ export function isOutboundMovement(tx: Pick<InventoryTransaction, "transaction_t
   return (
     tx.transaction_type === "out" ||
     tx.transaction_type === "assigned_to_branch" ||
+    tx.transaction_type === "assigned_to_branch_faulty" ||
     tx.transaction_type === "branch_transfer"
   )
+}
+
+function notesLookFaulty(notes?: string | null, destination?: string | null): boolean {
+  const n = (notes || "").toLowerCase()
+  const dest = (destination || "").toLowerCase()
+  if (dest.includes("faulty")) return true
+  if (n.startsWith("faulty")) return true
+  if (n.includes("faulty ·")) return true
+  if (/old unit\s*→\s*faulty/.test(n)) return true
+  if (/disposition:\s*faulty|to faulty|faulty \/ damaged/.test(n)) return true
+  return false
 }
 
 function resolveSourceDestination(
@@ -199,6 +214,13 @@ function resolveSourceDestination(
     return { source: tx.location_label || "Branch POS", destination: "POS Customer" }
   }
   if (ref === "branch_pos_return") {
+    const loc = tx.location_label || "Branch"
+    if (notesLookFaulty(tx.notes)) {
+      return { source: "POS Customer", destination: `${loc} · Faulty` }
+    }
+    return { source: "POS Customer", destination: loc }
+  }
+  if (ref === "branch_pos_restore") {
     return { source: "POS Customer", destination: tx.location_label || "Branch" }
   }
   if (ref.startsWith("manual_add")) {
@@ -218,11 +240,17 @@ function resolveSourceDestination(
   }
   if (ref === "branch") {
     const parsed = parseBranchTransferFromNote(tx.notes)
+    const faulty = notesLookFaulty(tx.notes) || tx.transaction_type === "assigned_to_branch_faulty"
     if (parsed) {
       return {
-        source: `${parsed.fromName} (${parsed.fromCode})`,
-        destination: `${parsed.toName} (${parsed.toCode})`,
+        source: faulty ? `${parsed.fromName} (${parsed.fromCode}) · Faulty` : `${parsed.fromName} (${parsed.fromCode})`,
+        destination: faulty
+          ? `${parsed.toName} (${parsed.toCode}) · Faulty`
+          : `${parsed.toName} (${parsed.toCode})`,
       }
+    }
+    if (tx.transaction_type === "assigned_to_branch_faulty") {
+      return { source: "Main Warehouse · Faulty", destination: `Branch ${refNum} · Faulty` }
     }
     if (tx.transaction_type === "assigned_to_branch") {
       return { source: "Main Warehouse", destination: `Branch ${refNum}` }
@@ -234,6 +262,10 @@ function resolveSourceDestination(
   }
 
   if (isInboundMovement(tx)) {
+    const loc = tx.location_label || ""
+    if (loc && !locationIsMainWarehouse(loc)) {
+      return { source: refNum, destination: loc }
+    }
     return { source: refNum, destination: "Main Warehouse" }
   }
   return { source: "Main Warehouse", destination: refNum }
@@ -363,6 +395,7 @@ export function applyMovementCatalog(
 }
 
 function locationIsMainWarehouse(label: string): boolean {
+  if (/\bfaulty\b/i.test(label)) return false
   const n = normalizeProductText(label)
   return (
     n.includes("main warehouse") ||
@@ -371,21 +404,23 @@ function locationIsMainWarehouse(label: string): boolean {
   )
 }
 
-/** Signed change to main-warehouse stock for one movement. */
+/** Signed change to main-warehouse *sellable* stock for one movement. */
 export function mainWarehouseDelta(m: InventoryMovementRow): number {
   const q = m.abs_quantity
   const fromMain = locationIsMainWarehouse(m.source)
   const toMain = locationIsMainWarehouse(m.destination)
   const notes = (m.notes || "").toLowerCase()
+  const faulty =
+    notesLookFaulty(m.notes, m.destination) ||
+    m.transaction_type === "assigned_to_branch_faulty"
+
+  // Faulty / branch-POS local stock never changes sellable Main WH.
+  if (faulty) return 0
+  if (m.reference_type === "faulty_move") return -q
+  if (m.reference_type === "faulty_restore") return q
 
   if (m.reference_type === "po" || m.reference_type.startsWith("manual_add")) {
     return q
-  }
-  if (m.reference_type === "faulty_restore" || m.reference_type === "branch_pos_return" || m.reference_type === "branch_pos_restore") {
-    return q
-  }
-  if (m.reference_type === "faulty_move") {
-    return -q
   }
   if (m.reference_type === "order") {
     if (m.is_inbound || /stock restored|returned from order|order return|order deleted/i.test(notes)) {
@@ -394,15 +429,7 @@ export function mainWarehouseDelta(m: InventoryMovementRow): number {
     return -q
   }
   if (m.reference_type === "order_replace") {
-    // Replacement dispatch leaves Main WH; return to Main increases it.
-    // Return to Faulty must NOT count as sellable Main WH stock.
     if (!m.is_inbound) return -q
-    const notes = (m.notes || "").toLowerCase()
-    const toFaulty =
-      /disposition:\s*faulty|→\s*faulty|to faulty|faulty \/ damaged/i.test(notes) ||
-      (m.destination || "").toLowerCase().includes("faulty") ||
-      (/replacement return/i.test(notes) && !/disposition:\s*main|→\s*main inventory/i.test(notes))
-    if (toFaulty) return 0
     return q
   }
   if (m.transaction_type === "assigned_to_branch") {
@@ -416,7 +443,6 @@ export function mainWarehouseDelta(m: InventoryMovementRow): number {
   if (m.reference_type.startsWith("manual_subtract")) {
     return -q
   }
-  // Branch POS sells from branch stock — do not move Main WH unless the location is Main WH.
   if (m.reference_type === "branch_pos_order") {
     const loc = m.location_label || m.source || ""
     return locationIsMainWarehouse(loc) ? -q : 0
