@@ -20,6 +20,7 @@ import { BranchPosClientsList } from "@/components/pos/branch-pos-clients-list"
 import { Loader2, X } from "lucide-react"
 
 type Tab = "orders" | "quotations" | "clients" | "inventory" | "history" | "sales"
+type InventoryView = "stock" | "faulty"
 
 export function BranchPosApp() {
   const { user } = useAuth()
@@ -28,6 +29,7 @@ export function BranchPosApp() {
   const userName = user?.name || "POS"
 
   const [tab, setTab] = useState<Tab>("orders")
+  const [inventoryView, setInventoryView] = useState<InventoryView>("stock")
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState<PosStockProduct[]>([])
   const [sales, setSales] = useState<Awaited<ReturnType<typeof getPosSales>>>([])
@@ -50,7 +52,7 @@ export function BranchPosApp() {
     setLoading(true)
     try {
       const [stock, saleRows, prices, orderRows, quotationRows] = await Promise.all([
-        getPosStockProducts(false, branchId),
+        getPosStockProducts(true, branchId),
         getPosSales(undefined, branchId),
         getCrmProductPrices().catch(() => []),
         getOrders().catch(() => []),
@@ -145,23 +147,62 @@ export function BranchPosApp() {
 
         {tab === "inventory" && (
           <div className="rounded-xl border bg-[hsl(var(--card))] overflow-hidden">
-            <div className="px-4 py-3 border-b">
-              <p className="text-sm font-semibold">Inventory</p>
-              <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Stock and price lists at this location</p>
+            <div className="px-4 py-3 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold">Inventory</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">
+                  Sellable stock and faulty units at this location
+                </p>
+              </div>
+              <div className="inline-flex rounded-full bg-[#e8e8ed] p-0.5 self-start">
+                {(
+                  [
+                    { id: "stock" as const, label: "In stock" },
+                    { id: "faulty" as const, label: "Faulty" },
+                  ]
+                ).map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setInventoryView(v.id)}
+                    className={`h-7 px-3 rounded-full text-[11px] font-semibold cursor-pointer ${
+                      inventoryView === v.id
+                        ? "bg-white text-[#1d1d1f] shadow-sm"
+                        : "text-[#6e6e73]"
+                    }`}
+                  >
+                    {v.label}
+                    <span className="ml-1 tabular-nums text-[#aeaeb2]">
+                      {v.id === "stock"
+                        ? products.filter((p) => p.availableQty > 0).length
+                        : products.filter((p) => (p.faultyQty || 0) > 0).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-[hsl(var(--muted))]/30 text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
                   <tr>
                     <th className="text-left px-3 py-2.5">Product / Model</th>
-                    <th className="text-right px-3 py-2.5">Qty</th>
-                    <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.retail}</th>
-                    <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.wholesale}</th>
-                    <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.dealership}</th>
+                    <th className="text-right px-3 py-2.5">
+                      {inventoryView === "faulty" ? "Faulty qty" : "Qty"}
+                    </th>
+                    {inventoryView === "stock" ? (
+                      <>
+                        <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.retail}</th>
+                        <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.wholesale}</th>
+                        <th className="text-right px-3 py-2.5">{CRM_PRICE_TIER_LABELS.dealership}</th>
+                      </>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {products.map((p) => (
+                  {(inventoryView === "stock"
+                    ? products.filter((p) => p.availableQty > 0)
+                    : products.filter((p) => (p.faultyQty || 0) > 0)
+                  ).map((p) => (
                       <tr key={p.id} className="hover:bg-[hsl(var(--muted))]/10">
                         <td className="px-3 py-2.5 min-w-0">
                           <p className="font-medium truncate">{p.description}</p>
@@ -169,18 +210,29 @@ export function BranchPosApp() {
                             <p className="font-mono text-[10px] text-[hsl(var(--muted-foreground))] truncate">{p.model}</p>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-[#1faca6]">
-                          {p.availableQty} {p.unit}
+                        <td className={`px-3 py-2.5 text-right tabular-nums font-semibold ${
+                          inventoryView === "faulty" ? "text-amber-700" : "text-[#1faca6]"
+                        }`}>
+                          {inventoryView === "faulty" ? p.faultyQty || 0 : p.availableQty} {p.unit}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "retail"))}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "wholesale"))}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "dealership"))}</td>
+                        {inventoryView === "stock" ? (
+                          <>
+                            <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "retail"))}</td>
+                            <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "wholesale"))}</td>
+                            <td className="px-3 py-2.5 text-right tabular-nums">{formatPkr(lookupCrmUnitPrice(priceMap, p.model, "dealership"))}</td>
+                          </>
+                        ) : null}
                       </tr>
                     ))}
-                  {products.length === 0 && (
+                  {(inventoryView === "stock"
+                    ? products.filter((p) => p.availableQty > 0)
+                    : products.filter((p) => (p.faultyQty || 0) > 0)
+                  ).length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-3 py-10 text-center text-[hsl(var(--muted-foreground))]">
-                        No stock at this branch
+                      <td colSpan={inventoryView === "stock" ? 5 : 2} className="px-3 py-10 text-center text-[hsl(var(--muted-foreground))]">
+                        {inventoryView === "faulty"
+                          ? "No faulty units at this branch"
+                          : "No stock at this branch"}
                       </td>
                     </tr>
                   )}

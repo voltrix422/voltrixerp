@@ -732,7 +732,6 @@ export function canReplaceOrderItem(
   order: Pick<Order, "status" | "source" | "inventoryDeductedAt" | "items">,
 ) {
   if (order.status !== "delivered") return false
-  if (String(order.source || "").trim().toLowerCase() === "branch_pos") return false
   if (!order.inventoryDeductedAt) return false
   return order.items.some((item) => !item.isCustom && Math.floor(Number(item.qty) || 0) > 0)
 }

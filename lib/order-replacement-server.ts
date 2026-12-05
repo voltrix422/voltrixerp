@@ -524,7 +524,8 @@ export async function replaceOrderItemServer(input: ReplaceOrderItemInput) {
   if (!order) throw new Error("Order not found")
   if (order.status !== "delivered") throw new Error("Only delivered orders can be updated with replacements")
   if (String(order.source || "").trim().toLowerCase() === "branch_pos") {
-    throw new Error("Branch POS orders use branch inventory — replace from Branch POS")
+    const { replaceBranchPosOrderItemServer } = await import("@/lib/branch-pos-replace-server")
+    return replaceBranchPosOrderItemServer(input)
   }
   if (!order.inventoryDeductedAt) throw new Error("Inventory has not been deducted for this order yet")
 

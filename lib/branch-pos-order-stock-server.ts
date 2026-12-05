@@ -47,7 +47,7 @@ function serialsForPosLine(
 }
 
 /** Resolve all matching branch inventory rows (supports duplicate split stock). */
-async function resolveBranchRows(
+export async function resolveBranchRows(
   tx: Prisma.TransactionClient,
   branchId: string,
   item: BranchPosOrderLine,

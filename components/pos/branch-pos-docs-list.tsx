@@ -15,6 +15,7 @@ import {
   saveOrder,
   postOrderToFbr,
   canReturnOrder,
+  canReplaceOrderItem,
   canAddReturnPayment,
   orderHasAnyReturns,
   isOrderReturned,
@@ -38,6 +39,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Trash2,
   Truck,
@@ -51,6 +53,7 @@ import {
   summarizePosOrdersProfit,
 } from "@/lib/branch-pos-profit"
 import { PosDeliverScanDialog } from "@/components/pos/pos-deliver-scan-dialog"
+import { BranchPosReplace } from "@/components/pos/branch-pos-replace"
 import { PosOrderWarrantyPanel } from "@/components/pos/pos-order-warranty-panel"
 import { canRetryFbrPost, fbrStatusLabel, normalizeFbrStatus } from "@/lib/fbr-status"
 import { FbrInvoiceQr } from "@/components/pos/fbr-invoice-qr"
@@ -133,6 +136,7 @@ function DocDetailModal({
   const [editing, setEditing] = useState(false)
   const [addingPayment, setAddingPayment] = useState(false)
   const [showReturn, setShowReturn] = useState(false)
+  const [showReplace, setShowReplace] = useState(false)
   const [showReturnPayment, setShowReturnPayment] = useState(false)
   const [saving, setSaving] = useState(false)
   const [exportingPdf, setExportingPdf] = useState(false)
@@ -171,6 +175,7 @@ function DocDetailModal({
   const returnAmount = order ? getOrderReturnAmount(order) : 0
   const hasReturns = order ? orderHasAnyReturns(order) : false
   const canReturn = order ? canReturnOrder(order) : false
+  const canReplace = order ? canReplaceOrderItem(order) : false
   const canReturnPay = order ? canAddReturnPayment(order) : false
 
   function applyPaymentTerms(base: Order, nextPayments: OrderPayment[]): Order {
@@ -603,6 +608,24 @@ function DocDetailModal({
             <CrmLineItemsDisplay items={doc.items} showCompanyPrice={kind === "order"} />
           </div>
 
+          {order && (order.replacementLines?.length ?? 0) > 0 && (
+            <div className="rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2.5 space-y-1.5">
+              <p className="text-[10px] uppercase font-semibold text-amber-800">Replacements</p>
+              <ul className="space-y-1 text-xs text-amber-900">
+                {order.replacementLines!.map((r) => (
+                  <li key={r.id}>
+                    {r.oldSerialNumber && r.newSerialNumber
+                      ? `${r.oldSerialNumber} → ${r.newSerialNumber}`
+                      : `${r.qty} ${r.unit || "pcs"} swapped`}
+                    {" · "}
+                    {r.disposition === "faulty" ? "to Faulty" : "to In stock"}
+                    {r.reason ? ` · ${r.reason}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {order && order.status === "delivered" && (
             <PosOrderWarrantyPanel
               order={order}
@@ -937,7 +960,7 @@ function DocDetailModal({
         </div>
 
         <div className="flex flex-wrap gap-2 px-4 py-3 border-t shrink-0 bg-[hsl(var(--muted))]/10">
-          {!editing && !addingPayment && !editingPaymentId && !showReturn && !showReturnPayment && (
+          {!editing && !addingPayment && !editingPaymentId && !showReturn && !showReplace && !showReturnPayment && (
             <Button
               type="button"
               size="sm"
@@ -950,7 +973,7 @@ function DocDetailModal({
               {kind === "order" ? "Download invoice" : "Download PDF"}
             </Button>
           )}
-          {kind === "order" && order && !editing && !addingPayment && !editingPaymentId && (
+          {kind === "order" && order && !editing && !addingPayment && !editingPaymentId && !showReplace && (
             <>
               <Button type="button" size="sm" variant="outline" className="h-9 text-xs" disabled={busy || saving} onClick={() => setEditing(true)}>
                 <Pencil className="h-3.5 w-3.5" /> Edit
@@ -968,6 +991,18 @@ function DocDetailModal({
               >
                 <DollarSign className="h-3.5 w-3.5" /> Add payment
               </Button>
+              {canReplace && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-9 text-xs border-[#1faca6] text-[#17857f] hover:bg-[#1faca6]/10"
+                  disabled={busy || saving}
+                  onClick={() => setShowReplace(true)}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Replace item
+                </Button>
+              )}
               {canReturn && (
                 <Button
                   type="button"
@@ -999,7 +1034,7 @@ function DocDetailModal({
               </Button>
             </>
           )}
-          {onDelete && !editing && !addingPayment && !editingPaymentId && (
+          {onDelete && !editing && !addingPayment && !editingPaymentId && !showReplace && (
             <Button type="button" size="sm" variant="ghost" className="h-9 text-xs text-red-600" disabled={busy || saving} onClick={onDelete}>
               <Trash2 className="h-3.5 w-3.5" /> Delete
             </Button>
@@ -1010,6 +1045,18 @@ function DocDetailModal({
         </div>
       </div>
     </div>
+
+      {showReplace && order && (
+        <BranchPosReplace
+          order={order}
+          userName={userName}
+          onClose={() => setShowReplace(false)}
+          onComplete={(updated) => {
+            setShowReplace(false)
+            onSaved?.(updated)
+          }}
+        />
+      )}
 
       {showReturn && order && (
         <OrderReturn
@@ -1415,6 +1462,19 @@ export function BranchPosDocsList({
                             title="Open / edit / payment"
                           >
                             <Pencil className="h-3 w-3" />
+                          </Button>
+                        )}
+                        {kind === "order" && order && order.status === "delivered" && canReplaceOrderItem(order) && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-[10px] px-2 border-[#1faca6] text-[#17857f]"
+                            disabled={rowBusy}
+                            onClick={() => setSelected(doc)}
+                            title="Replace item"
+                          >
+                            <RefreshCw className="h-3 w-3" />
                           </Button>
                         )}
                         {kind === "order" && order && order.status === "delivered" && canReturnOrder(order) && (

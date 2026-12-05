@@ -7,6 +7,7 @@ export type BranchPosProductRow = {
   model: string
   unit: string
   availableQty: number
+  faultyQty: number
   costPrice: number
   inventoryId: string
   branchInventoryId?: string
@@ -39,6 +40,7 @@ function aggregateBranchRows(
       continue
     }
     existing.availableQty += row.availableQty
+    existing.faultyQty += row.faultyQty
     existing.branchInventoryIds.push(row.id)
     if (!existing.costPrice && row.costPrice) existing.costPrice = row.costPrice
     // Prefer the longer / clearer description
@@ -72,6 +74,7 @@ export async function getBranchPosProducts(
       model: row.description,
       unit: row.unit || "pcs",
       availableQty: row.availableQty,
+      faultyQty: Number(row.faultyQty) || 0,
       costPrice: row.costPrice,
       inventoryId: row.id,
       branchInventoryIds: [row.id],
@@ -121,6 +124,7 @@ export async function getBranchPosProducts(
       name: row.productDescription || manual?.name || stock?.name || model,
       unit: row.unit || stock?.unit || manual?.unit || "pcs",
       availableQty: row.quantity,
+      faultyQty: Number(row.faultyQty) || 0,
       costPrice,
       isManual: !!manual || row.inventoryId.startsWith("man:"),
     }

@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
         model: row.model,
         unit: row.unit,
         availableQty: row.availableQty,
+        faultyQty: row.faultyQty,
         costPrice: row.costPrice,
         inventoryId: row.inventoryId,
         branchInventoryId: row.branchInventoryId,

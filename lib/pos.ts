@@ -42,6 +42,7 @@ export type PosStockProduct = {
   model?: string
   unit: string
   availableQty: number
+  faultyQty?: number
   costPrice: number
   inventoryId?: string
   branchInventoryId?: string

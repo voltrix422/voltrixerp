@@ -36,9 +36,10 @@ export function BranchPosInventoryPicker({
   const q = search.trim().toLowerCase()
   const filtered = products.filter(
     (p) =>
-      p.description.toLowerCase().includes(q) ||
-      (p.model || "").toLowerCase().includes(q) ||
-      p.name.toLowerCase().includes(q),
+      p.availableQty > 0 &&
+      (p.description.toLowerCase().includes(q) ||
+        (p.model || "").toLowerCase().includes(q) ||
+        p.name.toLowerCase().includes(q)),
   )
 
   function formatPkr(n: number) {
