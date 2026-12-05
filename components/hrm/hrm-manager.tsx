@@ -1852,25 +1852,25 @@ export function HrmManager() {
       )}
 
       {showSalarySlipSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3" onClick={() => setShowSalarySlipSuccess(false)}>
-          <div className="w-full max-w-md border border-[hsl(var(--border))] bg-[hsl(var(--card))]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3" onClick={() => setShowSalarySlipSuccess(false)}>
+          <div className="w-full max-w-md rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.06]">
               <div>
-                <p className="text-sm font-semibold">Salary slip generated</p>
-                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">PDF downloaded and saved</p>
+                <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Salary slip generated</p>
+                <p className="text-[12px] text-[#86868b]">PDF downloaded and saved</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-[hsl(var(--muted-foreground))]" onClick={() => setShowSalarySlipSuccess(false)}>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={() => setShowSalarySlipSuccess(false)}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
-            <div className="p-4 space-y-2 text-xs">
-              <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">Status</span><span>Completed</span></div>
-              <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">Format</span><span>PDF</span></div>
-              <div className="flex justify-between"><span className="text-[hsl(var(--muted-foreground))]">Saved</span><span>Yes</span></div>
+            <div className="p-5 space-y-2 text-[13px]">
+              <div className="flex justify-between"><span className="text-[#86868b]">Status</span><span>Completed</span></div>
+              <div className="flex justify-between"><span className="text-[#86868b]">Format</span><span>PDF</span></div>
+              <div className="flex justify-between"><span className="text-[#86868b]">Saved</span><span>Yes</span></div>
               <div className="pt-2">
-                <Button variant="outline" className="h-7 px-3 text-[11px] w-full" onClick={() => setShowSalarySlipSuccess(false)}>
+                <button type="button" className="h-9 rounded-full bg-[#007aff] text-white text-[13px] font-semibold w-full hover:bg-[#0066d6] cursor-pointer" onClick={() => setShowSalarySlipSuccess(false)}>
                   Done
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -1878,53 +1878,54 @@ export function HrmManager() {
       )}
 
       {showSalaryHistory && viewMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3" onClick={() => setShowSalaryHistory(false)}>
-          <div className="w-full max-w-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3" onClick={() => setShowSalaryHistory(false)}>
+          <div className="w-full max-w-3xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.06] shrink-0">
               <div>
-                <p className="text-sm font-semibold">Salary Slip History</p>
-                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{viewMember.name} · {viewMember.role}</p>
+                <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Salary Slip History</p>
+                <p className="text-[12px] text-[#86868b]">{viewMember.name} · {viewMember.role}</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-[hsl(var(--muted-foreground))]" onClick={() => setShowSalaryHistory(false)}>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={() => setShowSalaryHistory(false)}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
-            <div className="overflow-y-auto p-4">
+            <div className="overflow-y-auto p-4 bg-[#f5f5f7]/50">
               {uniqueStaffSalarySlips.length === 0 ? (
-                <p className="text-xs text-[hsl(var(--muted-foreground))] py-6">No salary slips for {viewMember.name}.</p>
+                <p className="text-[13px] text-[#86868b] py-8 text-center">No salary slips for {viewMember.name}.</p>
               ) : (
-                <table className="w-full text-xs border-collapse border border-[hsl(var(--border))]">
+                <div className="rounded-[16px] border border-black/[0.06] bg-white overflow-hidden">
+                <table className="w-full text-[12px]">
                   <thead>
-                    <tr className="text-left text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))] border-b border-[hsl(var(--border))]">
-                      <th className="px-2 py-1.5 font-medium">Month</th>
-                      <th className="px-2 py-1.5 font-medium">Generated</th>
-                      <th className="px-2 py-1.5 font-medium text-right">Base</th>
-                      <th className="px-2 py-1.5 font-medium text-right">Net</th>
-                      <th className="px-2 py-1.5 font-medium" />
+                    <tr className="text-left text-[10px] uppercase tracking-wider text-[#86868b] bg-[#fafafa] border-b border-black/[0.05]">
+                      <th className="px-3 py-2 font-semibold">Month</th>
+                      <th className="px-3 py-2 font-semibold">Generated</th>
+                      <th className="px-3 py-2 font-semibold text-right">Base</th>
+                      <th className="px-3 py-2 font-semibold text-right">Net</th>
+                      <th className="px-3 py-2 font-semibold" />
                     </tr>
                   </thead>
                   <tbody>
                     {uniqueStaffSalarySlips.map((slip: any) => (
-                      <tr key={slip.id} className="border-b border-[hsl(var(--border))] last:border-0">
-                        <td className="px-2 py-1.5">
+                      <tr key={slip.id} className="border-b border-black/[0.04] last:border-0">
+                        <td className="px-3 py-2.5 font-medium text-[#1d1d1f]">
                           {new Date(slip.month + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                         </td>
-                        <td className="px-2 py-1.5 text-[hsl(var(--muted-foreground))]">
+                        <td className="px-3 py-2.5 text-[#86868b]">
                           {new Date(slip.generatedDate).toLocaleDateString()}
                         </td>
-                        <td className="px-2 py-1.5 text-right tabular-nums">{slip.currency} {Number(slip.baseSalary || 0).toLocaleString()}</td>
-                        <td className="px-2 py-1.5 text-right tabular-nums font-medium">{slip.currency} {Number(slip.netSalary || 0).toLocaleString()}</td>
-                        <td className="px-2 py-1.5 text-right whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-right tabular-nums">{slip.currency} {Number(slip.baseSalary || 0).toLocaleString()}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold">{slip.currency} {Number(slip.netSalary || 0).toLocaleString()}</td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap">
                           <button
                             type="button"
-                            className="text-[11px] underline cursor-pointer mr-2"
+                            className="text-[11px] font-semibold text-[#007aff] cursor-pointer mr-2"
                             onClick={() => generateSalarySlipPDF(slip, viewMember.name)}
                           >
                             Download
                           </button>
                           <button
                             type="button"
-                            className="text-[11px] text-[hsl(var(--muted-foreground))] underline cursor-pointer disabled:opacity-50"
+                            className="text-[11px] font-semibold text-[#ff3b30] cursor-pointer disabled:opacity-50"
                             disabled={deletingSlipId === slip.id}
                             onClick={() => handleDeleteSalarySlip(slip)}
                           >
@@ -1935,6 +1936,7 @@ export function HrmManager() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           </div>
@@ -1942,39 +1944,39 @@ export function HrmManager() {
       )}
 
       {showSalarySlip && viewMember && slipFigures && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3" onClick={resetSalarySlipModal}>
-          <div className="w-full max-w-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3" onClick={resetSalarySlipModal}>
+          <div className="w-full max-w-2xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.06] shrink-0">
               <div>
-                <p className="text-sm font-semibold">Generate Salary Slip</p>
-                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{viewMember.name} · {viewMember.role}</p>
+                <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Generate Salary Slip</p>
+                <p className="text-[12px] text-[#86868b]">{viewMember.name} · {viewMember.role}</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-[hsl(var(--muted-foreground))]" onClick={resetSalarySlipModal}>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={resetSalarySlipModal}>
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
             
-            <div className="overflow-y-auto p-4 space-y-4">
-              <div>
-                <label className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1 block">Select Month</label>
+            <div className="overflow-y-auto p-4 space-y-3 bg-[#f5f5f7]/50">
+              <div className="rounded-[16px] border border-black/[0.06] bg-white p-4">
+                <label className="text-[12px] font-medium text-[#86868b] mb-1.5 block">Select Month</label>
                 <input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => handleSalaryMonthChange(e.target.value)}
-                  className="w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                  className="w-full h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
 
-              <div className="border border-[hsl(var(--border))] p-3 space-y-2">
-                <p className="text-xs font-semibold">Pay Period</p>
-                <div className="flex gap-1.5">
+              <div className="rounded-[16px] border border-black/[0.06] bg-white p-4 space-y-2">
+                <p className="text-[13px] font-semibold text-[#1d1d1f]">Pay Period</p>
+                <div className="inline-flex w-full rounded-full bg-[#e8e8ed] p-0.5">
                   <button
                     type="button"
                     onClick={() => setPayPeriodMode("full_month")}
-                    className={`flex-1 h-7 text-[11px] border cursor-pointer ${
+                    className={`flex-1 h-8 text-[12px] font-semibold rounded-full cursor-pointer ${
                       payPeriodMode === "full_month"
-                        ? "border-[hsl(var(--foreground))]"
-                        : "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]"
+                        ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        : "text-[#6e6e73]"
                     }`}
                   >
                     Full month
@@ -1986,10 +1988,10 @@ export function HrmManager() {
                       setPeriodFrom(periodStartForMember(viewMember, selectedMonth))
                       setPeriodTo(monthDateBounds(selectedMonth).to)
                     }}
-                    className={`flex-1 h-7 text-[11px] border cursor-pointer ${
+                    className={`flex-1 h-8 text-[12px] font-semibold rounded-full cursor-pointer ${
                       payPeriodMode === "custom_range"
-                        ? "border-[hsl(var(--foreground))]"
-                        : "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]"
+                        ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        : "text-[#6e6e73]"
                     }`}
                   >
                     Custom date range
@@ -1998,21 +2000,21 @@ export function HrmManager() {
                 {payPeriodMode === "custom_range" && (
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1 block">From</label>
+                      <label className="text-[12px] font-medium text-[#86868b] mb-1 block">From</label>
                       <input
                         type="date"
                         value={periodFrom}
                         onChange={(e) => setPeriodFrom(e.target.value)}
-                        className="w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                        className="w-full h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[13px] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1 block">To</label>
+                      <label className="text-[12px] font-medium text-[#86868b] mb-1 block">To</label>
                       <input
                         type="date"
                         value={periodTo}
                         onChange={(e) => setPeriodTo(e.target.value)}
-                        className="w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                        className="w-full h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[13px] focus:outline-none"
                       />
                     </div>
                     {slipFigures.proRate && slipFigures.proRate.daysWorked > 0 && (
@@ -2029,22 +2031,22 @@ export function HrmManager() {
                 )}
               </div>
 
-              <div className="border border-[hsl(var(--border))] p-3">
-                <p className="text-xs font-semibold mb-2">Base Salary</p>
-                <div className="space-y-1.5 text-xs">
+              <div className="rounded-[16px] border border-black/[0.06] bg-white p-4">
+                <p className="text-[13px] font-semibold text-[#1d1d1f] mb-2">Base Salary</p>
+                <div className="space-y-1.5 text-[13px]">
                   <div className="flex items-center justify-between">
-                    <span className="text-[hsl(var(--muted-foreground))]">Contract monthly salary</span>
+                    <span className="text-[#86868b]">Contract monthly salary</span>
                     <span className="tabular-nums">{viewMember.currency} {viewMember.salary.toLocaleString()}</span>
                   </div>
                   {payPeriodMode === "custom_range" && (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">Payable for selected period</span>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">Payable for selected period</span>
                       <span className="tabular-nums font-medium">{viewMember.currency} {slipFigures.effectiveBase.toLocaleString()}</span>
                     </div>
                   )}
                   {payPeriodMode === "full_month" && (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">Full month payable</span>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">Full month payable</span>
                       <span className="tabular-nums font-medium">{viewMember.currency} {slipFigures.effectiveBase.toLocaleString()}</span>
                     </div>
                   )}
@@ -2052,8 +2054,8 @@ export function HrmManager() {
                     medicalAllowance: viewMember.medical_allowance,
                     medicalEnabled: viewMember.medical_enabled,
                   }) > 0 ? (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">Medical (applied)</span>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">Medical (applied)</span>
                       <span className="tabular-nums">
                         + {viewMember.currency}{" "}
                         {effectiveStaffMedicalAmount({
@@ -2067,8 +2069,8 @@ export function HrmManager() {
                     taxAmount: viewMember.tax_amount,
                     taxEnabled: viewMember.tax_enabled,
                   }) > 0 ? (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">Tax (applied)</span>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">Tax (applied)</span>
                       <span className="tabular-nums">
                         − {viewMember.currency}{" "}
                         {effectiveStaffTaxAmount({
@@ -2078,9 +2080,9 @@ export function HrmManager() {
                       </span>
                     </div>
                   ) : (Number(viewMember.tax_amount) || 0) > 0 ? (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">Tax</span>
-                      <span className="text-[hsl(var(--muted-foreground))]">
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">Tax</span>
+                      <span className="text-[#86868b]">
                         Off ({viewMember.currency} {Number(viewMember.tax_amount).toLocaleString()} not deducted)
                       </span>
                     </div>
@@ -2089,8 +2091,8 @@ export function HrmManager() {
                     eobiAmount: viewMember.eobi_amount,
                     eobiEnabled: viewMember.eobi_enabled,
                   }) > 0 ? (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">EOBI (applied)</span>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">EOBI (applied)</span>
                       <span className="tabular-nums">
                         − {viewMember.currency}{" "}
                         {effectiveStaffEobiAmount({
@@ -2100,9 +2102,9 @@ export function HrmManager() {
                       </span>
                     </div>
                   ) : (Number(viewMember.eobi_amount) || 0) > 0 ? (
-                    <div className="flex items-center justify-between pt-1.5 border-t border-[hsl(var(--border))]">
-                      <span className="text-[hsl(var(--muted-foreground))]">EOBI</span>
-                      <span className="text-[hsl(var(--muted-foreground))]">
+                    <div className="flex items-center justify-between pt-1.5 border-t border-black/[0.05]">
+                      <span className="text-[#86868b]">EOBI</span>
+                      <span className="text-[#86868b]">
                         Off ({viewMember.currency} {Number(viewMember.eobi_amount).toLocaleString()} not deducted)
                       </span>
                     </div>
@@ -2111,7 +2113,7 @@ export function HrmManager() {
               </div>
 
               {slipFigures.outstandingAdvance > 0 && (
-                <label className="flex items-start gap-2 border border-[hsl(var(--border))] p-3 cursor-pointer">
+                <label className="flex items-start gap-2 rounded-[16px] border border-black/[0.06] bg-white p-4 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={deductAdvance}
@@ -2120,7 +2122,7 @@ export function HrmManager() {
                     />
                     <div>
                       <p className="text-xs font-medium">Deduct outstanding salary advance</p>
-                      <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-0.5">
+                      <p className="text-[11px] text-[#86868b] mt-0.5">
                         {viewMember.currency} {slipFigures.outstandingAdvance.toLocaleString()} will be recovered from this salary.
                       </p>
                     </div>
@@ -2129,15 +2131,15 @@ export function HrmManager() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold">Adjustments</p>
-                  <span className="text-[11px] text-[hsl(var(--muted-foreground))]">Bonuses or deductions</span>
+                  <p className="text-[13px] font-semibold text-[#1d1d1f]">Adjustments</p>
+                  <span className="text-[11px] text-[#86868b]">Bonuses or deductions</span>
                 </div>
-                <div className="border border-[hsl(var(--border))] p-2 space-y-2">
+                <div className="rounded-[16px] border border-black/[0.06] bg-white p-3 space-y-2">
                   <div className="grid grid-cols-3 gap-1.5">
                     <select
                       value={newAdjustment.type}
                       onChange={(e) => setNewAdjustment(prev => ({ ...prev, type: e.target.value as 'add' | 'deduct' }))}
-                      className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                      className="h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[12px] focus:outline-none"
                     >
                       <option value="add">+ Add</option>
                       <option value="deduct">- Deduct</option>
@@ -2147,20 +2149,19 @@ export function HrmManager() {
                       placeholder="Amount"
                       value={newAdjustment.amount}
                       onChange={(e) => setNewAdjustment(prev => ({ ...prev, amount: e.target.value }))}
-                      className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                      className="h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[12px] focus:outline-none"
                     />
                     <input
                       type="text"
                       placeholder="Label (e.g., Overtime)"
                       value={newAdjustment.label}
                       onChange={(e) => setNewAdjustment(prev => ({ ...prev, label: e.target.value }))}
-                      className="h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                      className="h-9 rounded-[12px] bg-[#f5f5f7] border-0 px-3 text-[12px] focus:outline-none"
                     />
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2.5 text-[11px] w-full"
+                  <button
+                    type="button"
+                    className="h-8 rounded-full bg-[#f5f5f7] text-[12px] font-semibold w-full hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
                     onClick={() => {
                       if (newAdjustment.amount && newAdjustment.label) {
                         setSalaryAdjustments(prev => [...prev, {
@@ -2175,21 +2176,21 @@ export function HrmManager() {
                     disabled={!newAdjustment.amount || !newAdjustment.label}
                   >
                     Add Adjustment
-                  </Button>
+                  </button>
                 </div>
                 {salaryAdjustments.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {salaryAdjustments.map(adj => (
-                      <div key={adj.id} className="flex items-center justify-between border border-[hsl(var(--border))] px-2 py-1.5 text-xs">
+                      <div key={adj.id} className="flex items-center justify-between rounded-[12px] bg-white border border-black/[0.06] px-2.5 py-1.5 text-xs">
                         <div className="flex items-center gap-2">
                           <span className="tabular-nums">
                             {adj.type === 'add' ? '+' : '-'} {viewMember.currency} {parseFloat(adj.amount).toLocaleString()}
                           </span>
-                          <span className="text-[hsl(var(--muted-foreground))]">{adj.label}</span>
+                          <span className="text-[#86868b]">{adj.label}</span>
                         </div>
                         <button
                           type="button"
-                          className="text-[hsl(var(--muted-foreground))] cursor-pointer"
+                          className="text-[#86868b] cursor-pointer"
                           onClick={() => setSalaryAdjustments(prev => prev.filter(a => a.id !== adj.id))}
                         >
                           <X className="h-3 w-3" />
@@ -2200,37 +2201,37 @@ export function HrmManager() {
                 )}
               </div>
 
-              <div className="border border-[hsl(var(--border))] p-3 space-y-1.5 text-xs">
-                <p className="font-semibold">Salary Summary</p>
+              <div className="rounded-[16px] border border-black/[0.06] bg-white p-4 space-y-1.5 text-[13px]">
+                <p className="font-semibold text-[#1d1d1f]">Salary Summary</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[hsl(var(--muted-foreground))]">
+                    <span className="text-[#86868b]">
                       {payPeriodMode === "custom_range" ? "Pro-rated base salary" : "Base salary"}
                     </span>
                     <span className="tabular-nums">{viewMember.currency} {slipFigures.effectiveBase.toLocaleString()}</span>
                   </div>
                   {slipFigures.effectiveAdjustments.map(adj => (
                     <div key={adj.id} className="flex items-center justify-between">
-                      <span className="text-[hsl(var(--muted-foreground))]">{adj.label}</span>
+                      <span className="text-[#86868b]">{adj.label}</span>
                       <span className="tabular-nums">
                         {adj.type === 'add' ? '+' : '-'} {viewMember.currency} {parseFloat(adj.amount).toLocaleString()}
                       </span>
                     </div>
                   ))}
-                  <div className="pt-1.5 border-t border-[hsl(var(--border))] flex items-center justify-between">
-                      <span className="font-medium">Net Salary</span>
-                      <span className="tabular-nums font-medium">
+                  <div className="pt-1.5 border-t border-black/[0.05] flex items-center justify-between">
+                      <span className="font-semibold">Net Salary</span>
+                      <span className="tabular-nums font-semibold text-[17px] tracking-tight">
                         {viewMember.currency} {slipFigures.netSalary.toLocaleString()}
                       </span>
                   </div>
               </div>
 
               <div className="flex gap-2 pt-1">
-                <Button variant="outline" className="h-7 px-3 text-[11px] flex-1" onClick={resetSalarySlipModal}>
+                <button type="button" className="h-9 px-3 rounded-full bg-[#e8e8ed] text-[13px] font-semibold flex-1 hover:bg-[#dcdce0] cursor-pointer" onClick={resetSalarySlipModal}>
                   Cancel
-                </Button>
-                <Button 
-                  variant="outline"
-                  className="h-7 px-3 text-[11px] flex-1"
+                </button>
+                <button 
+                  type="button"
+                  className="h-9 px-3 rounded-full bg-[#007aff] text-white text-[13px] font-semibold flex-1 hover:bg-[#0066d6] cursor-pointer"
                   onClick={async () => {
                     if (payPeriodMode === "custom_range") {
                       if (!periodFrom || !periodTo) {
@@ -2581,7 +2582,7 @@ export function HrmManager() {
                   }}
                 >
                   Generate & Download Slip
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -2589,14 +2590,14 @@ export function HrmManager() {
       )}
 
       {showPayrollHistory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setShowPayrollHistory(false)}>
-          <div className="w-full max-w-5xl rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[hsl(var(--border))]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4" onClick={() => setShowPayrollHistory(false)}>
+          <div className="w-full max-w-5xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[90vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06]">
               <div>
-                <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">Payroll History</h3>
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">Paid employees and final amount by month</p>
+                <h3 className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Payroll History</h3>
+                <p className="text-[12px] text-[#86868b]">Paid employees and final amount by month</p>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowPayrollHistory(false)}><X className="h-4 w-4" /></Button>
+              <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={() => setShowPayrollHistory(false)}><X className="h-4 w-4" /></button>
             </div>
 
             <div className="overflow-auto p-6">
@@ -2609,38 +2610,37 @@ export function HrmManager() {
                     const subtotal = slips.reduce((sum, slip) => sum + Number(slip.netSalary || 0), 0)
                     const currency = slips[0]?.currency || "PKR"
                     return (
-                      <div key={month} className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
-                        <div className="px-4 py-3 border-b border-[hsl(var(--border))] flex items-center justify-between">
+                      <div key={month} className="rounded-[16px] border border-black/[0.06] bg-white">
+                        <div className="px-4 py-3 border-b border-black/[0.05] flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{monthLabel(month)}</p>
-                            <p className="text-xs text-[hsl(var(--muted-foreground))]">{slips.length} paid records</p>
+                            <p className="text-[13px] font-semibold text-[#1d1d1f]">{monthLabel(month)}</p>
+                            <p className="text-[12px] text-[#86868b]">{slips.length} paid records</p>
                           </div>
-                          <p className="text-sm font-semibold text-emerald-600">{currency} {subtotal.toLocaleString()}</p>
+                          <p className="text-[15px] font-semibold tabular-nums text-[#34c759]">{currency} {subtotal.toLocaleString()}</p>
                         </div>
                         <div className="p-3 space-y-2">
                           {slips.map((slip: any) => (
-                            <div key={slip.id} className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 flex items-center justify-between gap-3">
+                            <div key={slip.id} className="rounded-[12px] bg-[#f5f5f7] p-3 flex items-center justify-between gap-3">
                               <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{slip.staffName}</p>
-                                <p className="text-xs text-[hsl(var(--muted-foreground))]">{slip.staffRole}</p>
+                                <p className="text-[13px] font-semibold text-[#1d1d1f]">{slip.staffName}</p>
+                                <p className="text-[12px] text-[#86868b]">{slip.staffRole}</p>
                               </div>
                               <div className="flex items-center gap-3 shrink-0">
                                 <div className="text-right">
-                                  <p className="text-sm font-semibold text-emerald-600">{slip.currency} {Number(slip.netSalary || 0).toLocaleString()}</p>
-                                  <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                                  <p className="text-[13px] font-semibold tabular-nums text-[#248a3d]">{slip.currency} {Number(slip.netSalary || 0).toLocaleString()}</p>
+                                  <p className="text-[11px] text-[#86868b]">
                                     {slip.status === "draft" ? "Draft" : "Paid"}
                                   </p>
                                 </div>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                <button
+                                  type="button"
+                                  className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-[#ff3b30]/10 hover:text-[#ff3b30] cursor-pointer disabled:opacity-40"
                                   title="Delete payment history"
                                   disabled={deletingSlipId === slip.id}
                                   onClick={() => handleDeleteSalarySlip(slip)}
                                 >
                                   <Trash2 className="h-4 w-4" />
-                                </Button>
+                                </button>
                               </div>
                             </div>
                           ))}

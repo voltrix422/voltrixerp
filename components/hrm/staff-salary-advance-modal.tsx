@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/toast"
 import {
   createSalaryAdvance,
@@ -138,28 +137,28 @@ export function StaffSalaryAdvanceModal({ staff, givenBy, onClose, onUpdate }: P
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-md p-3" onClick={onClose}>
       <div
-        className="w-full max-w-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-lg rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/[0.06] shrink-0">
           <div>
-            <p className="text-sm font-semibold">Salary Advance</p>
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{staff.name} · {staff.role}</p>
+            <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Salary Advance</p>
+            <p className="text-[12px] text-[#86868b]">{staff.name} · {staff.role}</p>
           </div>
-          <Button variant="ghost" size="icon" className="h-7 w-7 text-[hsl(var(--muted-foreground))]" onClick={onClose}>
+          <button type="button" className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer" onClick={onClose}>
             <X className="h-4 w-4" />
-          </Button>
+          </button>
         </div>
 
-        <div className="overflow-y-auto p-4 space-y-4">
-          <div className="border border-[hsl(var(--border))] px-3 py-2">
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Outstanding advance balance</p>
-            <p className="text-sm font-semibold tabular-nums mt-0.5">
+        <div className="overflow-y-auto p-4 space-y-4 bg-[#f5f5f7]/50">
+          <div className="rounded-[16px] border border-black/[0.06] bg-white px-4 py-3">
+            <p className="text-[12px] text-[#86868b]">Outstanding advance balance</p>
+            <p className="text-[20px] font-semibold tracking-tight tabular-nums mt-0.5 text-[#1d1d1f]">
               {currency} {outstanding.toLocaleString()}
             </p>
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1">
+            <p className="text-[11px] text-[#86868b] mt-1">
               Deducted automatically when you run payroll for this employee.
             </p>
           </div>
@@ -168,7 +167,7 @@ export function StaffSalaryAdvanceModal({ staff, givenBy, onClose, onUpdate }: P
             <p className="text-xs font-semibold">Give new advance</p>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-[11px] text-[hsl(var(--muted-foreground))]">Amount ({currency}) *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Amount ({currency}) *</label>
                 <input
                   type="number"
                   min="1"
@@ -176,27 +175,27 @@ export function StaffSalaryAdvanceModal({ staff, givenBy, onClose, onUpdate }: P
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="e.g. 10000"
-                  className="w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                  className="w-full h-9 rounded-[12px] bg-white border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-[hsl(var(--muted-foreground))]">Reason *</label>
+                <label className="text-[12px] font-medium text-[#86868b]">Reason *</label>
                 <input
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g. Emergency advance"
-                  className="w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs focus:outline-none"
+                  className="w-full h-9 rounded-[12px] bg-white border-0 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] text-[hsl(var(--muted-foreground))]">Notes</label>
+              <label className="text-[12px] font-medium text-[#86868b]">Notes</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full border border-[hsl(var(--border))] bg-transparent px-2 py-1.5 text-xs resize-none focus:outline-none"
+                className="w-full rounded-[12px] bg-white border-0 px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                 placeholder="Optional details"
               />
             </div>
@@ -209,15 +208,15 @@ export function StaffSalaryAdvanceModal({ staff, givenBy, onClose, onUpdate }: P
                 className="w-full text-[11px]"
               />
             </div>
-            <Button
-              variant="outline"
-              className="h-7 px-3 text-[11px] w-full gap-1"
+            <button
+              type="button"
+              className="h-9 px-3 rounded-full bg-[#007aff] text-white text-[13px] font-semibold w-full inline-flex items-center justify-center gap-1 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
               onClick={handleSubmit}
               disabled={saving || uploading}
             >
               <Upload className="h-3 w-3" />
               {saving || uploading ? "Saving..." : "Record Advance"}
-            </Button>
+            </button>
           </div>
 
           <div className="space-y-2">
@@ -229,7 +228,7 @@ export function StaffSalaryAdvanceModal({ staff, givenBy, onClose, onUpdate }: P
             ) : (
               <div className="space-y-1 max-h-48 overflow-y-auto">
                 {advances.map((advance) => (
-                  <div key={advance.id} className="border border-[hsl(var(--border))] px-2 py-1.5 text-xs">
+                  <div key={advance.id} className="rounded-[12px] border border-black/[0.06] bg-white px-3 py-2 text-xs">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-medium">{advance.reason}</p>

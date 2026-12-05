@@ -1,6 +1,5 @@
 ﻿"use client"
 
-import { Button } from "@/components/ui/button"
 import {
   computeStaffCompensation,
   formatMoneyAmount,
@@ -30,13 +29,13 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       onClick={onChange}
-      className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer border border-[hsl(var(--border))] ${
-        checked ? "bg-[hsl(var(--foreground))]" : "bg-transparent"
+      className={`relative inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer rounded-full transition-colors ${
+        checked ? "bg-[#34c759]" : "bg-[#e8e8ed]"
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 translate-y-px bg-[hsl(var(--card))] border border-[hsl(var(--border))] transition ${
-          checked ? "translate-x-[18px]" : "translate-x-px"
+        className={`pointer-events-none inline-block h-[18px] w-[18px] mt-[2px] rounded-full bg-white shadow-sm transition ${
+          checked ? "translate-x-[18px]" : "translate-x-[2px]"
         }`}
       />
     </button>
@@ -44,8 +43,8 @@ function Toggle({
 }
 
 const inputClass =
-  "w-full h-7 border border-[hsl(var(--border))] bg-transparent px-2 text-xs text-[hsl(var(--foreground))] focus:outline-none"
-const labelClass = "text-[11px] text-[hsl(var(--muted-foreground))]"
+  "w-full h-9 rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+const labelClass = "text-[12px] font-medium text-[#86868b]"
 
 export function StaffEditModal({
   editing,
@@ -222,73 +221,76 @@ export function StaffEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-6xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-6xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[hsl(var(--border))] shrink-0">
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-black/[0.06] shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-semibold truncate">
+              <p className="text-[17px] font-semibold tracking-tight truncate text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                 {editing ? "Edit Staff" : "New Staff"}
               </p>
-              <span className="text-[11px] capitalize text-[hsl(var(--muted-foreground))]">{status}</span>
+              <span className={`h-5 px-2 rounded-full text-[10px] font-semibold inline-flex items-center capitalize ${
+                status === "active" ? "bg-[#34c759]/15 text-[#248a3d]" : "bg-black/[0.06] text-[#6e6e73]"
+              }`}>{status}</span>
             </div>
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+            <p className="text-[12px] text-[#86868b] truncate">
               {(name || "Employee").trim()}
-              {role ? ` Â· ${role}` : ""}
-              {department ? ` Â· ${department}` : ""}
-              {` Â· ${employmentType || "Permanent"}`}
+              {role ? ` · ${role}` : ""}
+              {department ? ` · ${department}` : ""}
+              {` · ${employmentType || "Permanent"}`}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-[hsl(var(--muted-foreground))]"
+          <button
+            type="button"
+            className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
             onClick={onClose}
           >
             <X className="h-4 w-4" />
-          </Button>
+          </button>
         </div>
 
-        <nav className="flex items-center gap-0 border-b border-[hsl(var(--border))] shrink-0 overflow-x-auto px-2">
-          {TABS.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`shrink-0 px-3 py-2 text-xs font-medium border-b-2 -mb-px cursor-pointer ${
-                tab === item.id
-                  ? "border-[hsl(var(--foreground))] text-[hsl(var(--foreground))]"
-                  : "border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="px-5 py-2.5 border-b border-black/[0.06] shrink-0 overflow-x-auto">
+          <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
+            {TABS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                  tab === item.id
+                    ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                    : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </nav>
 
         <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
-          <div className="overflow-y-auto p-4 space-y-4 flex-1">
+          <div className="overflow-y-auto p-4 space-y-4 flex-1 bg-[#f5f5f7]/50 dark:bg-transparent">
             {tab === "profile" && (
               <>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3">
                   <div
                     onClick={() => fileRef.current?.click()}
-                    className="h-14 w-14 border border-dashed border-[hsl(var(--border))] flex items-center justify-center cursor-pointer overflow-hidden shrink-0"
+                    className="h-16 w-16 rounded-full bg-[#f5f5f7] flex items-center justify-center cursor-pointer overflow-hidden shrink-0"
                   >
                     {photoPreview ? (
                       <img src={photoPreview} alt="photo" className="h-full w-full object-cover" />
                     ) : (
-                      <Upload className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+                      <Upload className="h-4 w-4 text-[#86868b]" />
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-medium">Photo</p>
-                    <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Click to upload</p>
+                    <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Photo</p>
+                    <p className="text-[12px] text-[#86868b]">Click to upload</p>
                   </div>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFileChange} />
                 </div>
@@ -348,7 +350,7 @@ export function StaffEditModal({
                       onChange={e => setNotes(e.target.value)}
                       rows={2}
                       placeholder="Any additional info..."
-                      className="w-full border border-[hsl(var(--border))] bg-transparent px-2 py-1.5 text-xs focus:outline-none resize-none"
+                      className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[13px] focus:outline-none resize-none focus:ring-2 focus:ring-[#007aff]/30"
                     />
                   </div>
                 </div>
@@ -357,18 +359,18 @@ export function StaffEditModal({
 
             {tab === "compensation" && (
               <>
-                <div className="flex items-baseline justify-between gap-3 border border-[hsl(var(--border))] px-3 py-2">
+                <div className="flex items-baseline justify-between gap-3 rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-4 py-3">
                   <div>
-                    <p className="text-xs font-medium">Net payable</p>
-                    <p className="text-[11px] text-[hsl(var(--muted-foreground))]">
-                      Gross {money(breakdown.grossPay)} Â· Deductions {money(breakdown.totalDeductions)}
+                    <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Net payable</p>
+                    <p className="text-[12px] text-[#86868b]">
+                      Gross {money(breakdown.grossPay)} · Deductions {money(breakdown.totalDeductions)}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold tabular-nums">{money(breakdown.netPayable)}</p>
+                  <p className="text-[20px] font-semibold tracking-tight tabular-nums text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{money(breakdown.netPayable)}</p>
                 </div>
 
-                <div className="border border-[hsl(var(--border))] overflow-hidden">
-                  <div className="px-3 py-2 border-b border-[hsl(var(--border))]">
+                <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-black/[0.05]">
                     <p className="text-xs font-semibold">Compensation</p>
                     <p className="text-[11px] text-[hsl(var(--muted-foreground))]">
                       Toggles control what is included in net payable
@@ -377,7 +379,7 @@ export function StaffEditModal({
                   <div className="overflow-x-auto px-3 py-1">
                     <table className="w-full text-xs min-w-[900px]">
                       <thead>
-                        <tr className="text-left text-[10px] uppercase tracking-wide text-[hsl(var(--muted-foreground))] border-b border-[hsl(var(--border))]">
+                        <tr className="text-left text-[10px] uppercase tracking-wider text-[#86868b] border-b border-black/[0.05]">
                           <th className="py-2 pr-2 font-medium">Employee</th>
                           <th className="py-2 pr-2 font-medium">Role</th>
                           <th className="py-2 pr-2 font-medium">Employment Type</th>
@@ -391,8 +393,8 @@ export function StaffEditModal({
                       </thead>
                       <tbody>
                         <tr className="align-top">
-                          <td className="py-2 pr-2 font-medium">{name || "â€”"}</td>
-                          <td className="py-2 pr-2">{role || "â€”"}</td>
+                          <td className="py-2 pr-2 font-medium">{name || "—"}</td>
+                          <td className="py-2 pr-2">{role || "—"}</td>
                           <td className="py-2 pr-2">{employmentType}</td>
                           <td className="py-2 pr-2 text-right tabular-nums">{money(breakdown.contractSalary)}</td>
                           <td className="py-2 pr-2 text-right">
@@ -424,7 +426,7 @@ export function StaffEditModal({
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  <div className="border border-[hsl(var(--border))] p-3 space-y-3">
+                  <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3 space-y-3">
                     <p className="text-xs font-semibold">Pay build-up</p>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
@@ -451,12 +453,12 @@ export function StaffEditModal({
                         <input value={medicalAllowance} onChange={e => setMedicalAllowance(e.target.value)} type="number" min="0" placeholder="0" className={inputClass} />
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-[hsl(var(--border))] space-y-2">
+                    <div className="pt-2 border-t border-black/[0.06] space-y-2">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-medium">Custom allowances</p>
-                        <Button type="button" size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onAddAllowance}>
+                        <button type="button" className="h-7 px-3 rounded-full bg-[#f5f5f7] text-[11px] font-semibold hover:bg-[#e8e8ed] cursor-pointer" onClick={onAddAllowance}>
                           + Add
-                        </Button>
+                        </button>
                       </div>
                       {customAllowances.map((line, idx) => (
                         <div key={line.id} className="grid grid-cols-[1fr_110px_auto_auto] gap-2 items-center">
@@ -493,7 +495,7 @@ export function StaffEditModal({
                           />
                           <button
                             type="button"
-                            className="text-[11px] text-[hsl(var(--muted-foreground))] cursor-pointer"
+                            className="text-[11px] text-[#86868b] cursor-pointer"
                             onClick={() => setCustomAllowances(prev => prev.filter((_, i) => i !== idx))}
                           >
                             Remove
@@ -501,13 +503,13 @@ export function StaffEditModal({
                         </div>
                       ))}
                       <div className="flex justify-between text-xs pt-1">
-                        <span className="text-[hsl(var(--muted-foreground))]">Gross (after allowances)</span>
+                        <span className="text-[#86868b]">Gross (after allowances)</span>
                         <span className="font-medium tabular-nums">{money(breakdown.grossPay)}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="border border-[hsl(var(--border))] p-3 space-y-3">
+                  <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-3 space-y-3">
                     <p className="text-xs font-semibold">Deductions</p>
                     <div className="space-y-3">
                       <div className="space-y-1">
@@ -525,12 +527,12 @@ export function StaffEditModal({
                         <input value={eobiAmount} onChange={e => setEobiAmount(e.target.value)} type="number" min="0" placeholder="0" className={inputClass} />
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-[hsl(var(--border))] space-y-2">
+                    <div className="pt-2 border-t border-black/[0.06] space-y-2">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-medium">Custom deductions</p>
-                        <Button type="button" size="sm" variant="outline" className="h-7 px-2.5 text-[11px]" onClick={onAddDeduction}>
+                        <button type="button" className="h-7 px-3 rounded-full bg-[#f5f5f7] text-[11px] font-semibold hover:bg-[#e8e8ed] cursor-pointer" onClick={onAddDeduction}>
                           + Add
-                        </Button>
+                        </button>
                       </div>
                       {customDeductions.map((line, idx) => (
                         <div key={line.id} className="grid grid-cols-[1fr_110px_auto_auto] gap-2 items-center">
@@ -567,7 +569,7 @@ export function StaffEditModal({
                           />
                           <button
                             type="button"
-                            className="text-[11px] text-[hsl(var(--muted-foreground))] cursor-pointer"
+                            className="text-[11px] text-[#86868b] cursor-pointer"
                             onClick={() => setCustomDeductions(prev => prev.filter((_, i) => i !== idx))}
                           >
                             Remove
@@ -575,8 +577,8 @@ export function StaffEditModal({
                         </div>
                       ))}
                       <div className="flex justify-between text-xs pt-1">
-                        <span className="text-[hsl(var(--muted-foreground))]">Total deductions</span>
-                        <span className="font-medium tabular-nums">âˆ’ {money(breakdown.totalDeductions)}</span>
+                        <span className="text-[#86868b]">Total deductions</span>
+                        <span className="font-medium tabular-nums">− {money(breakdown.totalDeductions)}</span>
                       </div>
                     </div>
                   </div>
@@ -586,8 +588,8 @@ export function StaffEditModal({
 
             {tab === "details" && (
               <>
-                <div className="border border-[hsl(var(--border))] p-3 space-y-3">
-                  <p className="text-xs font-semibold">Bank Details</p>
+                <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-3">
+                  <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Bank Details</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className={labelClass}>Bank Name</label>
@@ -604,18 +606,18 @@ export function StaffEditModal({
                   </div>
                 </div>
 
-                <div className="border border-[hsl(var(--border))] p-3 space-y-2">
-                  <label className="text-xs font-semibold">Documents</label>
+                <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-2">
+                  <label className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">Documents</label>
                   <input ref={docFileRef} type="file" className="hidden" onChange={onDocFileChange} />
                   {existingDocuments.length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-wide">Existing</p>
+                      <p className="text-[10px] text-[#86868b] uppercase tracking-wide">Existing</p>
                       {existingDocuments.map((doc, i) => (
-                        <div key={i} className="flex items-center gap-2 border border-[hsl(var(--border))] px-2 py-1.5">
-                          <FileText className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
+                        <div key={i} className="flex items-center gap-2 rounded-[12px] bg-[#f5f5f7] px-2.5 py-1.5">
+                          <FileText className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
                           <span className="flex-1 min-w-0 text-xs truncate">{doc.name}</span>
-                          <span className="text-[11px] text-[hsl(var(--muted-foreground))] shrink-0">{(doc.size / 1024).toFixed(0)}KB</span>
-                          <button type="button" onClick={() => onRemoveExistingDoc(i)} className="text-[hsl(var(--muted-foreground))] shrink-0 cursor-pointer">
+                          <span className="text-[11px] text-[#86868b] shrink-0">{(doc.size / 1024).toFixed(0)}KB</span>
+                          <button type="button" onClick={() => onRemoveExistingDoc(i)} className="text-[#86868b] shrink-0 cursor-pointer">
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -623,16 +625,16 @@ export function StaffEditModal({
                     </div>
                   )}
                   {documents.map((doc, i) => (
-                    <div key={i} className="flex items-center gap-2 border border-[hsl(var(--border))] px-2 py-1.5">
-                      <FileText className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
+                    <div key={i} className="flex items-center gap-2 rounded-[12px] bg-[#f5f5f7] px-2.5 py-1.5">
+                      <FileText className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
                       <input
                         value={doc.name}
                         onChange={e => updateDocName(i, e.target.value)}
                         placeholder="Document name"
                         className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none"
                       />
-                      <span className="text-[11px] text-[hsl(var(--muted-foreground))] shrink-0">{(doc.file.size / 1024).toFixed(0)}KB</span>
-                      <button type="button" onClick={() => removeDoc(i)} className="text-[hsl(var(--muted-foreground))] shrink-0 cursor-pointer">
+                      <span className="text-[11px] text-[#86868b] shrink-0">{(doc.file.size / 1024).toFixed(0)}KB</span>
+                      <button type="button" onClick={() => removeDoc(i)} className="text-[#86868b] shrink-0 cursor-pointer">
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -644,45 +646,42 @@ export function StaffEditModal({
                       placeholder="Enter document name..."
                       className={inputClass}
                     />
-                    <Button
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
                       onClick={onPendingUpload}
                       disabled={!newDocName.trim()}
-                      className="h-7 px-2.5 text-[11px] gap-1 shrink-0"
+                      className="h-9 px-3 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
                     >
                       <Upload className="h-3 w-3" /> Upload
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </>
             )}
           </div>
 
-          <div className="flex gap-2 px-4 py-3 border-t border-[hsl(var(--border))] shrink-0">
-            <Button type="button" variant="outline" className="h-7 px-3 text-[11px]" onClick={onClose}>
+          <div className="flex gap-1.5 px-5 py-3 border-t border-black/[0.06] shrink-0 bg-[#fafafa] dark:bg-white/5">
+            <button type="button" className="h-8 px-3.5 rounded-full bg-[#e8e8ed] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#dcdce0] cursor-pointer" onClick={onClose}>
               Cancel
-            </Button>
+            </button>
             <div className="flex-1" />
             {tab !== "profile" && (
-              <Button type="button" variant="outline" className="h-7 px-3 text-[11px]" onClick={() => setTab(tab === "details" ? "compensation" : "profile")}>
+              <button type="button" className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer" onClick={() => setTab(tab === "details" ? "compensation" : "profile")}>
                 Back
-              </Button>
+              </button>
             )}
             {tab !== "details" && (
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                className="h-7 px-3 text-[11px]"
+                className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer"
                 onClick={() => setTab(tab === "profile" ? "compensation" : "details")}
               >
                 Next
-              </Button>
+              </button>
             )}
-            <Button type="submit" variant="outline" className="h-7 px-3 text-[11px]" disabled={saving}>
+            <button type="submit" className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer" disabled={saving}>
               {saving ? "Saving..." : editing ? "Update" : "Save"}
-            </Button>
+            </button>
           </div>
         </form>
       </div>
