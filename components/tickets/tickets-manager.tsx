@@ -362,26 +362,10 @@ export function TicketsManager() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
-            Service cases
-          </h2>
-          <p className="text-[12px] text-[#86868b]">Diagnose, escalate, and close with a report.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowForm(true)}
-          className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" /> New case
-        </button>
-      </div>
-
-      {tickets.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {[
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tickets.length > 0 &&
+          [
             { label: "Open", value: openCount, status: "open", color: "text-[#007aff]" },
             { label: "In progress", value: inProgressCount, status: "in_progress", color: "text-[#ff9f0a]" },
             { label: "Resolved", value: resolvedCount, status: "resolved", color: "text-[#34c759]" },
@@ -391,36 +375,40 @@ export function TicketsManager() {
               key={s.label}
               type="button"
               onClick={() => setFilterStatus(filterStatus === s.status ? "All" : s.status)}
-              className={`rounded-[16px] border bg-white dark:bg-[hsl(var(--card))] px-3.5 py-3 text-left cursor-pointer transition-all ${
+              className={`h-7 px-2.5 rounded-full text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 ${
                 filterStatus === s.status
-                  ? "border-[#007aff]/40 shadow-[0_1px_4px_rgba(0,122,255,0.12)]"
-                  : "border-black/[0.06] hover:border-black/10"
+                  ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-[#007aff]/30"
+                  : "bg-white/80 text-[#6e6e73] hover:text-[#1d1d1f] border border-black/[0.05]"
               }`}
             >
-              <p className="text-[11px] font-medium text-[#86868b]">{s.label}</p>
-              <p className={`text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-1 ${s.color}`}>
-                {s.value}
-              </p>
+              {s.label}
+              <span className={`tabular-nums ${s.color}`}>{s.value}</span>
             </button>
           ))}
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={() => setShowForm(true)}
+          className="h-7 px-3 rounded-full bg-[#007aff] text-white text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#0066d6] cursor-pointer ml-auto"
+        >
+          <Plus className="h-3.5 w-3.5" /> New case
+        </button>
+      </div>
 
       {tickets.length > 0 && (
-        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-2.5 py-2 flex flex-wrap gap-2 items-center">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#86868b]" />
+        <div className="rounded-[12px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] px-2 py-1.5 flex flex-wrap gap-1.5 items-center">
+          <div className="relative flex-1 min-w-[180px]">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#86868b]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search case #, customer, subject…"
-              className="w-full h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 pl-9 pr-3 text-[12px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+              className="w-full h-7 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 pl-8 pr-3 text-[12px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none"
+            className="h-7 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] text-[#1d1d1f] focus:outline-none"
           >
             <option value="All">All status</option>
             <option value="open">Open</option>
@@ -431,7 +419,7 @@ export function TicketsManager() {
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 text-[12px] text-[#1d1d1f] focus:outline-none"
+            className="h-7 rounded-full bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] text-[#1d1d1f] focus:outline-none"
           >
             <option value="All">All priority</option>
             <option value="low">Low</option>
@@ -447,13 +435,13 @@ export function TicketsManager() {
                 setFilterStatus("All")
                 setFilterPriority("All")
               }}
-              className="h-8 px-3 text-[12px] rounded-full text-[#86868b] hover:bg-[#f5f5f7] cursor-pointer"
+              className="h-7 px-2.5 text-[11px] rounded-full text-[#86868b] hover:bg-[#f5f5f7] cursor-pointer"
             >
               Clear
             </button>
           )}
           <span className="text-[11px] text-[#86868b] ml-auto tabular-nums">
-            {filtered.length} of {tickets.length}
+            {filtered.length}/{tickets.length}
           </span>
         </div>
       )}
@@ -475,16 +463,16 @@ export function TicketsManager() {
           No cases match your filters.
         </div>
       ) : (
-        <div className="rounded-[18px] border border-black/[0.06] overflow-hidden bg-white dark:bg-[hsl(var(--card))]">
+        <div className="rounded-[12px] border border-black/[0.06] overflow-hidden bg-white dark:bg-[hsl(var(--card))]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[12px]">
+            <table className="w-full min-w-[680px] text-[12px]">
               <thead>
                 <tr className="bg-[#fafafa] dark:bg-white/5 border-b border-black/[0.05]">
-                  {["Case", "Priority", "Status", "Customer", "Subject", "Created", "Actions"].map((h) => (
+                  {["Case", "Priority", "Status", "Customer", "Subject", "Created", ""].map((h) => (
                     <th
-                      key={h}
-                      className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] ${
-                        h === "Created" || h === "Actions" ? "text-right" : "text-left"
+                      key={h || "actions"}
+                      className={`px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868b] ${
+                        h === "Created" || h === "" ? "text-right" : "text-left"
                       }`}
                     >
                       {h}
@@ -499,36 +487,35 @@ export function TicketsManager() {
                     onClick={() => setViewTicket(t)}
                     className="border-b border-black/[0.04] last:border-0 hover:bg-[#f5f5f7] dark:hover:bg-white/5 cursor-pointer"
                   >
-                    <td className="px-3 py-2.5">
+                    <td className="px-2.5 py-1.5">
                       <p className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
                         {t.ticketNumber}
                       </p>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${priorityChip[t.priority]}`}>
+                    <td className="px-2.5 py-1.5">
+                      <span className={`inline-flex h-4 px-1.5 rounded-full text-[9px] font-semibold ${priorityChip[t.priority]}`}>
                         {PRIORITY_LABELS[t.priority]}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${statusChip[t.status]}`}>
+                    <td className="px-2.5 py-1.5">
+                      <span className={`inline-flex h-4 px-1.5 rounded-full text-[9px] font-semibold ${statusChip[t.status]}`}>
                         {STATUS_LABELS[t.status]}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-[12px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">{t.customerName}</p>
-                      <p className="text-[10px] text-[#86868b]">{t.customerEmail}</p>
+                    <td className="px-2.5 py-1.5">
+                      <p className="text-[12px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))] truncate max-w-[160px]">{t.customerName}</p>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-[12px] text-[#1d1d1f] truncate max-w-[240px]">{t.subject}</p>
+                    <td className="px-2.5 py-1.5">
+                      <p className="text-[12px] text-[#1d1d1f] truncate max-w-[220px]">{t.subject}</p>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <p className="text-[10px] text-[#86868b] tabular-nums">{formatDate(t.createdAt)}</p>
+                    <td className="px-2.5 py-1.5 text-right">
+                      <p className="text-[10px] text-[#86868b] tabular-nums whitespace-nowrap">{formatDate(t.createdAt)}</p>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-2.5 py-1.5">
                       <div className="flex items-center justify-end">
                         <button
                           type="button"
-                          className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-[#ff3b30]/10 hover:text-[#ff3b30] cursor-pointer"
+                          className="h-6 w-6 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-[#ff3b30]/10 hover:text-[#ff3b30] cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleDelete(t.id)
