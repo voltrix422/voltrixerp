@@ -7,8 +7,6 @@ import {
   Search,
   Trash2,
   Ticket,
-  Phone,
-  Mail,
   Download,
   Wrench,
 } from "lucide-react"
@@ -665,42 +663,63 @@ export function TicketsManager() {
           onClick={() => setViewTicket(null)}
         >
           <div
-            className="w-full max-w-6xl rounded-[22px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[94vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
+            className="w-full max-w-5xl rounded-[18px] border border-black/[0.08] bg-white/95 dark:bg-[hsl(var(--card))] overflow-hidden flex flex-col max-h-[92vh] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-black/[0.06] shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-full bg-[#007aff]/12 flex items-center justify-center shrink-0">
-                  <Ticket className="h-4 w-4 text-[#007aff]" />
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-black/[0.06] shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="h-7 w-7 rounded-full bg-[#007aff]/12 flex items-center justify-center shrink-0">
+                  <Ticket className="h-3.5 w-3.5 text-[#007aff]" />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] truncate">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <p className="text-[13px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] truncate">
                       {viewTicket.ticketNumber}
                     </p>
-                    <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${priorityChip[viewTicket.priority]}`}>
+                    <span className={`inline-flex h-4 px-1.5 rounded-full text-[9px] font-semibold ${priorityChip[viewTicket.priority]}`}>
                       {PRIORITY_LABELS[viewTicket.priority]}
                     </span>
-                    <span className={`inline-flex h-5 px-2 rounded-full text-[10px] font-semibold ${statusChip[viewTicket.status]}`}>
+                    <span className={`inline-flex h-4 px-1.5 rounded-full text-[9px] font-semibold ${statusChip[viewTicket.status]}`}>
                       {STATUS_LABELS[viewTicket.status]}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#86868b] truncate">
+                  <p className="text-[11px] text-[#86868b] truncate">
                     {viewTicket.customerName} · {viewTicket.subject}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
+                <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
+                  {(
+                    [
+                      ["work", "Diagnosis"],
+                      ["items", "Item In / Out"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setDetailTab(id)}
+                      className={`h-7 px-2.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                        detailTab === id
+                          ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                          : "text-[#6e6e73] hover:text-[#1d1d1f]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
-                  className="h-8 px-3 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer"
+                  className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] cursor-pointer"
                   onClick={() => openEditForm(viewTicket)}
                 >
                   Edit
                 </button>
                 <button
                   type="button"
-                  className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
+                  className="h-7 w-7 rounded-full inline-flex items-center justify-center text-[#86868b] hover:bg-black/[0.06] cursor-pointer"
                   onClick={() => setViewTicket(null)}
                 >
                   <X className="h-4 w-4" />
@@ -708,31 +727,7 @@ export function TicketsManager() {
               </div>
             </div>
 
-            <div className="px-4 sm:px-5 pt-3 pb-2 border-b border-black/[0.06] shrink-0">
-              <div className="inline-flex rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
-                {(
-                  [
-                    ["work", "Diagnosis & close"],
-                    ["items", "Battery Item In / Out"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setDetailTab(id)}
-                    className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
-                      detailTab === id
-                        ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                        : "text-[#6e6e73] hover:text-[#1d1d1f]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="overflow-y-auto p-4 sm:p-5 bg-[#f5f5f7]/60 dark:bg-transparent">
+            <div className="overflow-y-auto p-3 bg-[#f5f5f7]/60 dark:bg-transparent">
               {detailTab === "items" ? (
                 <AfterSaleItemPanel
                   compact
@@ -745,47 +740,41 @@ export function TicketsManager() {
                 />
               ) : (
                 <>
-                  <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-                    <div className="xl:col-span-1 space-y-3">
-                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
-                        <p className="text-[11px] font-medium text-[#86868b] mb-1.5">Case overview</p>
-                        <p className="text-[15px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
-                          {viewTicket.subject}
-                        </p>
-                        <p className="text-[13px] mt-2 whitespace-pre-wrap text-[#1d1d1f]/80 dark:text-[hsl(var(--foreground))]">
-                          {viewTicket.description}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-2.5">
-                        <p className="text-[11px] font-medium text-[#86868b]">Customer</p>
-                        <div className="flex items-center gap-2.5 text-[13px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
-                          <Mail className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
-                          <span className="truncate">{viewTicket.customerEmail}</span>
-                        </div>
-                        {viewTicket.customerPhone && (
-                          <div className="flex items-center gap-2.5 text-[13px] text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
-                            <Phone className="h-3.5 w-3.5 text-[#86868b] shrink-0" />
-                            <span>{viewTicket.customerPhone}</span>
-                          </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-2">
+                    <div className="rounded-[12px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-2.5 space-y-1.5">
+                      <p className="text-[10px] font-medium text-[#86868b]">Case</p>
+                      <p className="text-[12px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[hsl(var(--foreground))] leading-snug">
+                        {viewTicket.subject}
+                      </p>
+                      {viewTicket.description &&
+                        viewTicket.description.trim() !== viewTicket.subject.trim() && (
+                          <p className="text-[11px] whitespace-pre-wrap text-[#1d1d1f]/75 leading-snug">
+                            {viewTicket.description}
+                          </p>
                         )}
-                        <p className="text-[11px] text-[#86868b] pt-1">
-                          Created {formatDate(viewTicket.createdAt)}
+                      <div className="pt-1.5 border-t border-black/[0.05] space-y-1">
+                        <p className="text-[10px] font-medium text-[#86868b]">Customer</p>
+                        <p className="text-[11px] truncate text-[#1d1d1f]">{viewTicket.customerEmail}</p>
+                        {viewTicket.customerPhone && (
+                          <p className="text-[11px] text-[#1d1d1f]">{viewTicket.customerPhone}</p>
+                        )}
+                        <p className="text-[10px] text-[#86868b]">
+                          {formatDate(viewTicket.createdAt)}
                           {viewTicket.closedAt ? ` · Closed ${formatDate(viewTicket.closedAt)}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="xl:col-span-2 space-y-3">
-                      <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
-                        <p className="text-[11px] font-medium text-[#86868b] mb-2.5">Status</p>
-                        <div className="inline-flex flex-wrap rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5 gap-0.5">
+                    <div className="rounded-[12px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-2.5 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[10px] font-medium text-[#86868b]">Status</p>
+                        <div className="inline-flex flex-wrap rounded-full bg-[#e8e8ed] dark:bg-white/10 p-0.5">
                           {(["open", "in_progress", "resolved", "closed"] as const).map((status) => (
                             <button
                               key={status}
                               type="button"
                               onClick={() => handleStatusChange(viewTicket, status)}
-                              className={`h-8 px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
+                              className={`h-6 px-2 rounded-full text-[10px] font-semibold cursor-pointer ${
                                 viewTicket.status === status
                                   ? "bg-white text-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                                   : "text-[#6e6e73] hover:text-[#1d1d1f]"
@@ -798,34 +787,31 @@ export function TicketsManager() {
                       </div>
 
                       {viewTicket.status !== "open" && (
-                        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4">
-                          <p className="text-[11px] font-medium text-[#86868b] mb-2">Resolution notes</p>
-                          <textarea
-                            value={viewTicket.resolution || ""}
-                            onChange={(e) => handleResolutionChange(viewTicket, e.target.value)}
-                            rows={3}
-                            placeholder="Add resolution notes…"
-                            className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2.5 text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                          />
-                        </div>
+                        <textarea
+                          value={viewTicket.resolution || ""}
+                          onChange={(e) => handleResolutionChange(viewTicket, e.target.value)}
+                          rows={2}
+                          placeholder="Resolution notes…"
+                          className="w-full rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                        />
                       )}
 
                       {workflow && (
-                        <div className="rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-3">
-                          <p className="text-[11px] font-medium text-[#86868b]">Diagnostic checklist</p>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                        <>
+                          <p className="text-[10px] font-medium text-[#86868b]">Checklist</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                             {DIAGNOSIS_STAGES.map((stage) => {
                               const checked = workflow.diagnosisSteps.includes(stage)
                               return (
                                 <label
                                   key={stage}
-                                  className={`flex items-start gap-2 text-[12px] rounded-[12px] p-2.5 cursor-pointer ${
+                                  className={`flex items-center gap-1.5 text-[11px] leading-tight rounded-[8px] px-2 py-1 cursor-pointer ${
                                     checked ? "bg-[#007aff]/8 text-[#1d1d1f]" : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#ececef]"
                                   }`}
                                 >
                                   <input
                                     type="checkbox"
-                                    className="mt-0.5 accent-[#007aff]"
+                                    className="accent-[#007aff] shrink-0"
                                     checked={checked}
                                     onChange={(e) => {
                                       const nextSteps = e.target.checked
@@ -836,41 +822,35 @@ export function TicketsManager() {
                                       saveWorkflowDraft(next)
                                     }}
                                   />
-                                  <span>{stage}</span>
+                                  <span className="line-clamp-2">{stage.replace(/^Stage \d:\s*/, "")}</span>
                                 </label>
                               )
                             })}
                           </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                              <p className="text-[12px] font-medium text-[#86868b] mb-1">Findings</p>
-                              <textarea
-                                value={workflow.supportFindings}
-                                onChange={(e) => setWorkflow({ ...workflow, supportFindings: e.target.value })}
-                                onBlur={() => saveWorkflowDraft(workflow)}
-                                rows={3}
-                                placeholder="What was diagnosed?"
-                                className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                              />
-                            </div>
-                            <div>
-                              <p className="text-[12px] font-medium text-[#86868b] mb-1">Fix applied</p>
-                              <textarea
-                                value={workflow.supportFix}
-                                onChange={(e) => setWorkflow({ ...workflow, supportFix: e.target.value })}
-                                onBlur={() => saveWorkflowDraft(workflow)}
-                                rows={3}
-                                placeholder="What fix was applied?"
-                                className="w-full rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                              />
-                            </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <textarea
+                              value={workflow.supportFindings}
+                              onChange={(e) => setWorkflow({ ...workflow, supportFindings: e.target.value })}
+                              onBlur={() => saveWorkflowDraft(workflow)}
+                              rows={2}
+                              placeholder="Findings…"
+                              className="w-full rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                            />
+                            <textarea
+                              value={workflow.supportFix}
+                              onChange={(e) => setWorkflow({ ...workflow, supportFix: e.target.value })}
+                              onBlur={() => saveWorkflowDraft(workflow)}
+                              rows={2}
+                              placeholder="Fix applied…"
+                              className="w-full rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                            />
                           </div>
 
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-1.5">
                             <button
                               type="button"
-                              className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                              className={`h-7 px-2.5 rounded-full text-[11px] font-semibold cursor-pointer ${
                                 workflow.issueFound
                                   ? "bg-[#34c759] text-white"
                                   : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]"
@@ -881,11 +861,11 @@ export function TicketsManager() {
                                 saveWorkflowDraft(next)
                               }}
                             >
-                              {workflow.issueFound ? "Issue found ✓" : "Mark issue found"}
+                              {workflow.issueFound ? "Issue found ✓" : "Issue found"}
                             </button>
                             <button
                               type="button"
-                              className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
+                              className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
                               disabled={workflow.diagnosisSteps.length < 5}
                               onClick={async () => {
                                 const next = { ...workflow, escalatedToGround: true }
@@ -893,30 +873,30 @@ export function TicketsManager() {
                                 await updateTicketStatus(viewTicket, "in_progress")
                               }}
                             >
-                              Escalate to ground staff
+                              Escalate
                             </button>
                           </div>
-                        </div>
+                        </>
                       )}
                     </div>
                   </div>
 
                   {workflow && (
-                    <div className="mt-3 rounded-[16px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-4 space-y-3">
+                    <div className="mt-2 rounded-[12px] border border-black/[0.06] bg-white dark:bg-[hsl(var(--card))] p-2.5 space-y-2">
                       {workflow.escalatedToGround && (
-                        <div className="rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-3">
-                          <p className="text-[11px] font-medium text-[#86868b]">Ground staff</p>
+                        <div className="rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 p-2 space-y-1.5">
+                          <p className="text-[10px] font-medium text-[#86868b]">Ground staff</p>
                           <textarea
                             value={workflow.groundStaffNotes}
                             onChange={(e) => setWorkflow({ ...workflow, groundStaffNotes: e.target.value })}
                             onBlur={() => saveWorkflowDraft(workflow)}
-                            rows={3}
+                            rows={2}
                             placeholder="Ground staff findings / fix…"
-                            className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                            className="w-full rounded-[10px] bg-white dark:bg-white/5 border-0 px-2.5 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
                           <button
                             type="button"
-                            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold cursor-pointer ${
+                            className={`h-7 px-2.5 rounded-full text-[11px] font-semibold cursor-pointer ${
                               workflow.groundStaffFixed
                                 ? "bg-[#34c759] text-white"
                                 : "bg-white text-[#1d1d1f] hover:bg-[#e8e8ed]"
@@ -927,90 +907,88 @@ export function TicketsManager() {
                               saveWorkflowDraft(next)
                             }}
                           >
-                            {workflow.groundStaffFixed ? "Marked fixed by ground staff" : "Mark fixed by ground staff"}
+                            {workflow.groundStaffFixed ? "Ground fixed ✓" : "Mark ground fixed"}
                           </button>
                           <textarea
                             value={workflow.supportFinalNotes}
                             onChange={(e) => setWorkflow({ ...workflow, supportFinalNotes: e.target.value })}
                             onBlur={() => saveWorkflowDraft(workflow)}
                             rows={2}
-                            placeholder="Support final notes after ground fix…"
-                            className="w-full rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 py-2 text-[12px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                            placeholder="Support notes after ground fix…"
+                            className="w-full rounded-[10px] bg-white dark:bg-white/5 border-0 px-2.5 py-1.5 text-[11px] resize-none focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
                         </div>
                       )}
 
-                      <div className="rounded-[12px] bg-[#f5f5f7] dark:bg-white/5 p-3 space-y-3">
-                        <label className="flex items-center gap-2 text-[12px] font-medium text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                      <label className="flex items-center gap-2 text-[11px] font-medium text-[#1d1d1f] dark:text-[hsl(var(--foreground))]">
+                        <input
+                          type="checkbox"
+                          className="accent-[#007aff]"
+                          checked={workflow.warrantyClaimed}
+                          onChange={(e) => {
+                            const next = { ...workflow, warrantyClaimed: e.target.checked }
+                            setWorkflow(next)
+                            saveWorkflowDraft(next)
+                          }}
+                        />
+                        Warranty claim (return + replacement)
+                      </label>
+                      {workflow.warrantyClaimed && (
+                        <div className="grid grid-cols-2 gap-1.5">
                           <input
-                            type="checkbox"
-                            className="accent-[#007aff]"
-                            checked={workflow.warrantyClaimed}
-                            onChange={(e) => {
-                              const next = { ...workflow, warrantyClaimed: e.target.checked }
-                              setWorkflow(next)
-                              saveWorkflowDraft(next)
-                            }}
+                            value={workflow.returnedItem}
+                            onChange={(e) => setWorkflow({ ...workflow, returnedItem: e.target.value })}
+                            onBlur={() => saveWorkflowDraft(workflow)}
+                            placeholder="Returned item"
+                            className="h-7 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
                           />
-                          Warranty claim (item returned and replacement issued)
-                        </label>
-                        {workflow.warrantyClaimed && (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            <input
-                              value={workflow.returnedItem}
-                              onChange={(e) => setWorkflow({ ...workflow, returnedItem: e.target.value })}
-                              onBlur={() => saveWorkflowDraft(workflow)}
-                              placeholder="Returned item"
-                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                            />
-                            <input
-                              value={workflow.replacementItem}
-                              onChange={(e) => setWorkflow({ ...workflow, replacementItem: e.target.value })}
-                              onBlur={() => saveWorkflowDraft(workflow)}
-                              placeholder="Replacement item"
-                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                            />
-                            <input
-                              value={workflow.replacementInvoiceNumber}
-                              onChange={(e) =>
-                                setWorkflow({ ...workflow, replacementInvoiceNumber: e.target.value })
-                              }
-                              onBlur={() => saveWorkflowDraft(workflow)}
-                              placeholder="New invoice number"
-                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                            />
-                            <input
-                              value={workflow.replacementDispatchNoteNumber}
-                              onChange={(e) =>
-                                setWorkflow({ ...workflow, replacementDispatchNoteNumber: e.target.value })
-                              }
-                              onBlur={() => saveWorkflowDraft(workflow)}
-                              placeholder="New dispatch note number"
-                              className="h-9 rounded-[12px] bg-white dark:bg-white/5 border-0 px-3 text-[12px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
-                            />
-                          </div>
-                        )}
-                      </div>
+                          <input
+                            value={workflow.replacementItem}
+                            onChange={(e) => setWorkflow({ ...workflow, replacementItem: e.target.value })}
+                            onBlur={() => saveWorkflowDraft(workflow)}
+                            placeholder="Replacement item"
+                            className="h-7 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                          />
+                          <input
+                            value={workflow.replacementInvoiceNumber}
+                            onChange={(e) =>
+                              setWorkflow({ ...workflow, replacementInvoiceNumber: e.target.value })
+                            }
+                            onBlur={() => saveWorkflowDraft(workflow)}
+                            placeholder="Invoice #"
+                            className="h-7 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                          />
+                          <input
+                            value={workflow.replacementDispatchNoteNumber}
+                            onChange={(e) =>
+                              setWorkflow({ ...workflow, replacementDispatchNoteNumber: e.target.value })
+                            }
+                            onBlur={() => saveWorkflowDraft(workflow)}
+                            placeholder="Dispatch note #"
+                            className="h-7 rounded-[10px] bg-[#f5f5f7] dark:bg-white/5 border-0 px-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+                          />
+                        </div>
+                      )}
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
-                          className="h-8 px-3.5 rounded-full bg-[#007aff] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
+                          className="h-7 px-2.5 rounded-full bg-[#007aff] text-white text-[11px] font-semibold inline-flex items-center gap-1 hover:bg-[#0066d6] disabled:opacity-40 cursor-pointer"
                           disabled={!workflow.issueFound || !workflow.supportFix || savingWorkflow}
                           onClick={() => closeTicketAndDownloadReport(viewTicket, workflow.supportFix)}
                         >
-                          <Download className="h-3.5 w-3.5" /> Close case & download PDF
+                          <Download className="h-3 w-3" /> Close & PDF
                         </button>
                         <button
                           type="button"
-                          className="h-8 px-3.5 rounded-full bg-[#f5f5f7] text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
+                          className="h-7 px-2.5 rounded-full bg-[#f5f5f7] text-[11px] font-semibold text-[#1d1d1f] hover:bg-[#e8e8ed] disabled:opacity-40 cursor-pointer"
                           disabled={
                             !(workflow.escalatedToGround && workflow.groundStaffFixed && workflow.supportFinalNotes) ||
                             savingWorkflow
                           }
                           onClick={() => closeTicketAndDownloadReport(viewTicket, workflow.supportFinalNotes)}
                         >
-                          Close after ground fix
+                          Close after ground
                         </button>
                       </div>
                     </div>
