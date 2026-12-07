@@ -120,6 +120,7 @@ export type PosAdminProductSummary = {
 export type PosAdminSummary = {
   from: string
   to: string
+  allTime?: boolean
   combined: PosAdminCombined
   byBranch: PosAdminBranchSummary[]
   recentOrders: PosAdminOrderBrief[]
@@ -130,16 +131,20 @@ export type PosAdminSummary = {
 export async function getPosAdminSummary(params: {
   from: string
   to: string
+  all?: boolean
   branchId?: string
   detail?: boolean
   full?: boolean
   productQuery?: string
   productMatchTerms?: string[]
 }): Promise<PosAdminSummary | null> {
-  const qs = new URLSearchParams({
-    from: params.from,
-    to: params.to,
-  })
+  const qs = new URLSearchParams()
+  if (params.all) {
+    qs.set("all", "1")
+  } else {
+    qs.set("from", params.from)
+    qs.set("to", params.to)
+  }
   if (params.branchId) qs.set("branchId", params.branchId)
   if (params.detail) qs.set("detail", "1")
   if (params.full) qs.set("full", "1")

@@ -36,6 +36,7 @@ import {
   CheckCircle2,
   DollarSign,
   FileDown,
+  FileSpreadsheet,
   Loader2,
   Pencil,
   Plus,
@@ -53,6 +54,11 @@ import {
   summarizePosOrdersProfit,
 } from "@/lib/branch-pos-profit"
 import { PosDeliverScanDialog } from "@/components/pos/pos-deliver-scan-dialog"
+import {
+  downloadPosOrdersExcel,
+  downloadPosOrdersPdf,
+  orderToPosExportRow,
+} from "@/lib/generate-pos-orders-export"
 import { BranchPosReplace } from "@/components/pos/branch-pos-replace"
 import { PosOrderWarrantyPanel } from "@/components/pos/pos-order-warranty-panel"
 import { canRetryFbrPost, fbrStatusLabel, normalizeFbrStatus } from "@/lib/fbr-status"
@@ -1099,6 +1105,7 @@ export function BranchPosDocsList({
   onNew,
   userName = "POS",
   branchId,
+  branchName = "",
 }: {
   kind: DocKind
   orders?: Order[]
@@ -1107,6 +1114,7 @@ export function BranchPosDocsList({
   onNew?: () => void
   userName?: string
   branchId?: string
+  branchName?: string
 }) {
   const { toast } = useToast()
   const { confirm } = useDialog()
@@ -1116,6 +1124,7 @@ export function BranchPosDocsList({
   const [dateFrom, setDateFrom] = useState("")
   const [dateTo, setDateTo] = useState("")
   const [deliverOrder, setDeliverOrder] = useState<Order | null>(null)
+  const [exporting, setExporting] = useState<"range-pdf" | "range-xlsx" | "all-pdf" | "all-xlsx" | null>(null)
 
   const filteredOrders = useMemo(() => {
     let list = [...orders]
@@ -1201,6 +1210,37 @@ export function BranchPosDocsList({
     }
   }
 
+  async function exportOrders(kind: "range-pdf" | "range-xlsx" | "all-pdf" | "all-xlsx") {
+    const allTime = kind.startsWith("all")
+    const source = allTime ? orders : filteredOrders
+    if (source.length === 0) {
+      toast({ type: "error", title: "No orders to export" })
+      return
+    }
+    setExporting(kind)
+    try {
+      const rows = source.map((o) => orderToPosExportRow(o, branchName))
+      const meta = {
+        rows,
+        scopeLabel: branchName || "Branch POS",
+        from: allTime ? "" : dateFrom,
+        to: allTime ? "" : dateTo,
+        allTime,
+        exportedBy: userName,
+      }
+      if (kind.endsWith("pdf")) await downloadPosOrdersPdf(meta)
+      else await downloadPosOrdersExcel(meta)
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Export failed",
+        message: err instanceof Error ? err.message : undefined,
+      })
+    } finally {
+      setExporting(null)
+    }
+  }
+
   async function handleAcceptQuotation(q: Quotation) {
     setBusyId(q.id)
     try {
@@ -1252,8 +1292,54 @@ export function BranchPosDocsList({
                 Clear dates
               </Button>
             )}
-            <p className="text-[11px] text-[hsl(var(--muted-foreground))] pb-2">
-              Filter POS orders by created date — company owed &amp; profit update with the filter
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-9 text-xs"
+                disabled={!!exporting || filteredOrders.length === 0}
+                onClick={() => void exportOrders("range-xlsx")}
+              >
+                {exporting === "range-xlsx" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
+                Excel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-9 text-xs"
+                disabled={!!exporting || filteredOrders.length === 0}
+                onClick={() => void exportOrders("range-pdf")}
+              >
+                {exporting === "range-pdf" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+                PDF
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-9 text-xs"
+                disabled={!!exporting || orders.length === 0}
+                onClick={() => void exportOrders("all-xlsx")}
+              >
+                {exporting === "all-xlsx" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
+                All time Excel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-9 text-xs"
+                disabled={!!exporting || orders.length === 0}
+                onClick={() => void exportOrders("all-pdf")}
+              >
+                {exporting === "all-pdf" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+                All time PDF
+              </Button>
+            </div>
+            <p className="text-[11px] text-[hsl(var(--muted-foreground))] pb-2 w-full">
+              Excel / PDF uses the date filter. All time exports every order at this POS.
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">

@@ -153,6 +153,7 @@ export function BranchPosApp() {
             orders={branchOrders}
             userName={userName}
             branchId={branchId}
+            branchName={branchName}
             onRefresh={() => void loadAll()}
             onNew={() => setShowNewOrder(true)}
           />

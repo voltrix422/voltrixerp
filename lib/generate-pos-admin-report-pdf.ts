@@ -49,6 +49,7 @@ function orderRows(orders: PosAdminOrderBrief[], withBranch: boolean): (string |
 export async function downloadPosAdminReportPdf(opts: {
   from: string
   to: string
+  allTime?: boolean
   scopeLabel: string
   combined: PosAdminCombined | PosAdminBranchSummary
   branches?: PosAdminBranchSummary[]
@@ -58,7 +59,7 @@ export async function downloadPosAdminReportPdf(opts: {
   productFilter?: string
   exportedBy?: string
 }) {
-  const range = dateRangeLabel(opts.from, opts.to)
+  const range = opts.allTime || (!opts.from && !opts.to) ? "All time" : dateRangeLabel(opts.from, opts.to)
   const totals = opts.combined
   const withBranch = opts.orders.some((o) => Boolean(o.branchName)) && (opts.branches?.length || 0) > 1
   const tables: PlainTable[] = [
@@ -223,7 +224,7 @@ export async function downloadPosAdminReportPdf(opts: {
       `Branch POS only${productNote}${opts.exportedBy ? ` · ${opts.exportedBy}` : ""}`,
       `Generated  ${generated}  (Pakistan time) · Sales ${pkr(totals.combinedSaleTotal)} · Received ${pkr(receivedSum)} · Credit ${pkr(creditSum)} · Profit ${pkr(totals.orderProfitTotal)}`,
     ],
-    filename: `pos-${slug}-${opts.from}-to-${opts.to}.pdf`,
+    filename: `pos-${slug}-${opts.allTime || !opts.from ? "all-time" : `${opts.from}-to-${opts.to}`}.pdf`,
     compact: true,
     pagePerTable: false,
     tables,

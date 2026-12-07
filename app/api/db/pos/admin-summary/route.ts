@@ -61,12 +61,23 @@ function parseRange(req: NextRequest) {
   const sp = req.nextUrl.searchParams
   const fromParam = sp.get("from")
   const toParam = sp.get("to")
+  const allTime = sp.get("all") === "1" || fromParam === "all"
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Karachi",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date())
+
+  if (allTime) {
+    return {
+      from: new Date(`2000-01-01T00:00:00${PK_OFFSET}`),
+      to: new Date(`${today}T23:59:59.999${PK_OFFSET}`),
+      fromDate: "",
+      toDate: today,
+      allTime: true,
+    }
+  }
 
   const toDate = toParam && DATE_ONLY.test(toParam) ? toParam : today
   const fromDate =
@@ -77,7 +88,7 @@ function parseRange(req: NextRequest) {
   if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) {
     throw new Error("Invalid date range")
   }
-  return { from, to, fromDate, toDate }
+  return { from, to, fromDate, toDate, allTime: false }
 }
 
 function asItems(raw: unknown): OrderItem[] {
@@ -160,10 +171,11 @@ function mapSaleBrief(sale: SaleRow) {
 
 export async function GET(req: NextRequest) {
   try {
-    const { from, to, fromDate, toDate } = parseRange(req)
+    const { from, to, fromDate, toDate, allTime } = parseRange(req)
     const branchIdFilter = req.nextUrl.searchParams.get("branchId")?.trim() || null
     const detail = req.nextUrl.searchParams.get("detail") === "1"
     const full = req.nextUrl.searchParams.get("full") === "1"
+    const rowCap = allTime || full ? 20000 : 5000
     const productQuery = req.nextUrl.searchParams.get("productQuery")?.trim() || ""
     const productMatchTermsRaw = req.nextUrl.searchParams.get("productMatchTerms")?.trim() || ""
     let productMatchTerms: string[] | undefined
@@ -208,7 +220,7 @@ export async function GET(req: NextRequest) {
           ...orderBranchWhere,
         },
         orderBy: { createdAt: "desc" },
-        take: 5000,
+        take: rowCap,
       }),
       prisma.erpPosSale.findMany({
         where: {
@@ -216,7 +228,7 @@ export async function GET(req: NextRequest) {
           ...saleBranchWhere,
         },
         orderBy: { createdAt: "desc" },
-        take: 5000,
+        take: rowCap,
       }),
       prisma.erpBranchInventory.groupBy({
         by: ["branchId"],
@@ -436,6 +448,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       from: fromDate,
       to: toDate,
+      allTime,
       combined,
       byBranch,
       recentOrders,

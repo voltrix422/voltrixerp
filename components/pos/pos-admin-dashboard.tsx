@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   ArrowLeft,
   FileDown,
+  FileSpreadsheet,
   Loader2,
   Package,
   RefreshCw,
@@ -23,6 +24,10 @@ import {
   type PosAdminSummary,
 } from "@/lib/pos-admin"
 import { downloadPosAdminReportPdf } from "@/lib/generate-pos-admin-report-pdf"
+import {
+  adminBriefToPosExportRow,
+  downloadPosOrdersExcel,
+} from "@/lib/generate-pos-orders-export"
 import { PosAdminOrderDetailModal } from "@/components/pos/pos-admin-order-detail"
 import { loadInventoryProductOptions, type InventoryProductOption } from "@/lib/inventory-product-options"
 
@@ -33,6 +38,7 @@ type RangeMode =
   | "month"
   | "months3"
   | "months6"
+  | "all"
   | "custom"
 
 type View = "combined" | "branch"
@@ -44,6 +50,7 @@ const PRESETS: Array<{ mode: RangeMode; label: string }> = [
   { mode: "month", label: "Month" },
   { mode: "months3", label: "3 months" },
   { mode: "months6", label: "6 months" },
+  { mode: "all", label: "All time" },
 ]
 
 function rangeForMode(mode: RangeMode): { from: string; to: string } {
@@ -57,6 +64,7 @@ function rangeForMode(mode: RangeMode): { from: string; to: string } {
   if (mode === "month") return { from: localDaysAgoISO(29), to: today }
   if (mode === "months3") return { from: localDaysAgoISO(89), to: today }
   if (mode === "months6") return { from: localDaysAgoISO(179), to: today }
+  if (mode === "all") return { from: "", to: today }
   return { from: today, to: today }
 }
 
@@ -188,6 +196,7 @@ export function PosAdminDashboard() {
     const summary = await getPosAdminSummary({
       from,
       to,
+      all: mode === "all",
       productQuery: selectedProductOption?.displayName || productQuery || undefined,
       productMatchTerms: selectedProductOption?.matchTerms,
     })
@@ -198,7 +207,7 @@ export function PosAdminDashboard() {
       setData(summary)
     }
     setLoading(false)
-  }, [from, to, productQuery, selectedProductOption])
+  }, [from, to, mode, productQuery, selectedProductOption])
 
   function handleProductDropdownChange(value: string) {
     setSelectedProductId(value)
@@ -231,6 +240,7 @@ export function PosAdminDashboard() {
     void getPosAdminSummary({
       from,
       to,
+      all: mode === "all",
       branchId: selectedBranchId,
       detail: true,
       productQuery: selectedProductOption?.displayName || productQuery || undefined,
@@ -243,7 +253,7 @@ export function PosAdminDashboard() {
     return () => {
       cancelled = true
     }
-  }, [view, selectedBranchId, from, to, productQuery, selectedProductOption])
+  }, [view, selectedBranchId, from, to, mode, productQuery, selectedProductOption])
 
   function applyPreset(next: RangeMode) {
     setMode(next)
@@ -264,32 +274,37 @@ export function PosAdminDashboard() {
     setBranchDetail(null)
   }
 
+  async function loadExportSummary() {
+    const summary = await getPosAdminSummary({
+      from,
+      to,
+      all: mode === "all",
+      branchId: view === "branch" ? selectedBranchId || undefined : undefined,
+      detail: true,
+      full: true,
+      productQuery: selectedProductOption?.displayName || productQuery || undefined,
+      productMatchTerms: selectedProductOption?.matchTerms,
+    })
+    if (!summary) throw new Error("Could not load POS data")
+    const branch = view === "branch" ? summary.byBranch[0] || null : null
+    const orders = branch
+      ? branch.orders || []
+      : summary.byBranch.flatMap((b) => b.orders || [])
+    const receipts = branch
+      ? branch.receipts || []
+      : summary.byBranch.flatMap((b) => b.receipts || [])
+    return { summary, branch, orders, receipts }
+  }
+
   async function exportPdf() {
     if (exporting) return
     setExporting(true)
     try {
-      const summary = await getPosAdminSummary({
-        from,
-        to,
-        branchId: view === "branch" ? selectedBranchId || undefined : undefined,
-        detail: true,
-        full: true,
-        productQuery: selectedProductOption?.displayName || productQuery || undefined,
-        productMatchTerms: selectedProductOption?.matchTerms,
-      })
-      if (!summary) throw new Error("Could not load POS data")
-
-      const branch = view === "branch" ? summary.byBranch[0] || null : null
-      const orders = branch
-        ? branch.orders || []
-        : summary.byBranch.flatMap((b) => b.orders || [])
-      const receipts = branch
-        ? branch.receipts || []
-        : summary.byBranch.flatMap((b) => b.receipts || [])
-
+      const { summary, branch, orders, receipts } = await loadExportSummary()
       await downloadPosAdminReportPdf({
         from: summary.from,
         to: summary.to,
+        allTime: mode === "all" || Boolean(summary.allTime),
         scopeLabel: branch?.branchName || "All POS",
         combined: branch || summary.combined,
         branches: branch ? undefined : summary.byBranch,
@@ -303,6 +318,29 @@ export function PosAdminDashboard() {
       toast({
         title: "Export failed",
         message: err instanceof Error ? err.message : "Could not build PDF",
+        type: "error",
+      })
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  async function exportExcel() {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const { summary, branch, orders } = await loadExportSummary()
+      await downloadPosOrdersExcel({
+        rows: orders.map(adminBriefToPosExportRow),
+        scopeLabel: branch?.branchName || "All POS",
+        from: summary.from,
+        to: summary.to,
+        allTime: mode === "all" || Boolean(summary.allTime),
+      })
+    } catch (err) {
+      toast({
+        title: "Export failed",
+        message: err instanceof Error ? err.message : "Could not build Excel",
         type: "error",
       })
     } finally {
@@ -339,11 +377,22 @@ export function PosAdminDashboard() {
             variant="outline"
             size="sm"
             className="h-7 text-xs rounded-sm shadow-none"
+            onClick={() => void exportExcel()}
+            disabled={exporting || loading}
+          >
+            {exporting ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileSpreadsheet className="h-3 w-3" />}
+            <span className="ml-1">Excel</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs rounded-sm shadow-none"
             onClick={() => void exportPdf()}
             disabled={exporting || loading}
           >
             {exporting ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}
-            <span className="ml-1">{view === "branch" ? "Export PDF" : "Export All POS"}</span>
+            <span className="ml-1">PDF</span>
           </Button>
         </div>
         <div>
@@ -390,7 +439,7 @@ export function PosAdminDashboard() {
             Custom
           </button>
           <span className="text-[10px] text-muted-foreground ml-auto tabular-nums">
-            {from} → {to}
+            {mode === "all" ? "All time" : `${from} → ${to}`}
           </span>
         </div>
         {mode === "custom" && (
