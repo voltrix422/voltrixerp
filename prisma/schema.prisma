@@ -312,6 +312,8 @@ model ErpOrder {
   returnReason                   String  @default("") @map("return_reason")
   inventoryReturnedAt            String? @map("inventory_returned_at")
   returnPayments                 Json    @default("[]") @map("return_payments")
+  /** Screenshots / PDFs attached to the overall refunded amount (not a new payout). */
+  returnRefundProofUrls          Json    @default("[]") @map("return_refund_proof_urls")
   /** Partial/full return line quantities: [{ id, orderItemId, qty, returnedAt, returnedBy }] */
   returnLines                    Json    @default("[]") @map("return_lines")
   /** True once order line qty / totals were reduced to match returnLines */

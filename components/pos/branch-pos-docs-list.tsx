@@ -21,6 +21,7 @@ import {
   isOrderReturned,
   isReturnPaymentDeletable,
   getOrderReturnPaymentProofUrls,
+  getOrderReturnRefundProofUrls,
   type Order,
   type OrderPayment,
 } from "@/lib/orders"
@@ -39,6 +40,7 @@ import {
   FileSpreadsheet,
   Loader2,
   Pencil,
+  Paperclip,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -183,6 +185,8 @@ function DocDetailModal({
   const canReturn = order ? canReturnOrder(order) : false
   const canReplace = order ? canReplaceOrderItem(order) : false
   const canReturnPay = order ? canAddReturnPayment(order) : false
+  const [attachingRefundProof, setAttachingRefundProof] = useState(false)
+  const refundProofUrls = order ? getOrderReturnRefundProofUrls(order) : []
 
   function applyPaymentTerms(base: Order, nextPayments: OrderPayment[]): Order {
     let updated: Order = {
@@ -916,6 +920,78 @@ function DocDetailModal({
                 <div>
                   <p className="font-bold uppercase text-[10px]">Refunded to customer</p>
                   <p className="mt-0.5 font-medium tabular-nums">{formatPkr(returnAmount)}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {refundProofUrls.map((url, idx) => (
+                      <span key={`${url}-${idx}`} className="inline-flex items-center gap-1">
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline text-[#1faca6] text-[10px]"
+                        >
+                          {refundProofUrls.length > 1 ? `Screenshot ${idx + 1}` : "View screenshot"}
+                        </a>
+                        {canReturnPay && (
+                          <button
+                            type="button"
+                            className="text-orange-700/70 hover:text-red-600 cursor-pointer"
+                            title="Remove attachment"
+                            onClick={() => {
+                              if (!order) return
+                              void saveOrder({
+                                ...order,
+                                returnRefundProofUrls: refundProofUrls.filter((u) => u !== url),
+                              }).then((updated) => onSaved?.(updated))
+                            }}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                    {canReturnPay && (
+                      <label className="inline-flex items-center gap-1 text-[10px] font-medium cursor-pointer hover:underline">
+                        {attachingRefundProof ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Paperclip className="h-3 w-3" />
+                        )}
+                        {attachingRefundProof ? "Uploading…" : "Attach screenshot"}
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          multiple
+                          className="hidden"
+                          disabled={attachingRefundProof}
+                          onChange={(e) => {
+                            const files = e.target.files
+                            e.target.value = ""
+                            if (!files?.length || !order) return
+                            setAttachingRefundProof(true)
+                            void uploadFiles(Array.from(files), "payment-proofs")
+                              .then((uploaded) =>
+                                saveOrder({
+                                  ...order,
+                                  returnRefundProofUrls: [...refundProofUrls, ...uploaded],
+                                }),
+                              )
+                              .then((updated) => {
+                                onSaved?.(updated)
+                                toast({ type: "success", title: "Refund proof attached" })
+                              })
+                              .catch((err) => {
+                                toast({
+                                  type: "error",
+                                  title: "Could not attach screenshot",
+                                  message: err instanceof Error ? err.message : undefined,
+                                })
+                              })
+                              .finally(() => setAttachingRefundProof(false))
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <p className="font-bold uppercase text-[10px]">Stock</p>

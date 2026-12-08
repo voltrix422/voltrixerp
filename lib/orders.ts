@@ -200,6 +200,8 @@ export interface Order {
   inventoryReturnedAt?: string
   /** Refunds / money sent back to the client for a returned order */
   returnPayments?: OrderReturnPayment[]
+  /** Proofs for the overall refunded total (screenshots / PDFs). */
+  returnRefundProofUrls?: string[]
   /** Cashback / bonus payments — from order balance or separate goodwill amount. */
   cashbackPayments?: OrderCashbackPayment[]
   /** Line quantities returned (partial or full). Accumulates across return batches. */
@@ -717,6 +719,14 @@ export function getOrderReturnPaymentProofUrls(payment: OrderReturnPayment): str
   return []
 }
 
+export function getOrderReturnRefundProofUrls(
+  order: Pick<Order, "returnRefundProofUrls">,
+): string[] {
+  return (order.returnRefundProofUrls || []).filter(
+    (url) => typeof url === "string" && url.trim().length > 0,
+  )
+}
+
 /** Delivered orders with remaining returnable qty can be (partially) returned. */
 export function canReturnOrder(
   order: Pick<Order, "status" | "source" | "items" | "returnLines" | "returnMerchandiseApplied" | "inventoryDeductedAt">,
@@ -959,6 +969,11 @@ export function rowToOrder(r: Record<string, unknown>): Order {
     inventoryReturnedAt: (r.inventoryReturnedAt as string) ?? undefined,
     returnPayments: Array.isArray(r.returnPayments)
       ? (r.returnPayments as OrderReturnPayment[])
+      : [],
+    returnRefundProofUrls: Array.isArray(r.returnRefundProofUrls)
+      ? (r.returnRefundProofUrls as string[]).filter(
+          (url) => typeof url === "string" && url.trim().length > 0,
+        )
       : [],
     returnLines: Array.isArray(r.returnLines)
       ? (r.returnLines as OrderReturnLine[])

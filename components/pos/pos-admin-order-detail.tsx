@@ -10,6 +10,7 @@ import {
   getOrderCreditBalance,
   getOrderPaymentProofUrls,
   getOrderReturnPaymentProofUrls,
+  getOrderReturnRefundProofUrls,
   type Order,
   type OrderPayment,
   type OrderReturnPayment,
@@ -297,6 +298,12 @@ export function PosAdminOrderDetailModal({
 
               {(order.returnPayments?.length || 0) > 0 && (
                 <Section title="Return payments">
+                  <AttachmentLinks
+                    urls={getOrderReturnRefundProofUrls({
+                      returnRefundProofUrls: order.returnRefundProofUrls,
+                    })}
+                    label="Refund screenshots"
+                  />
                   <ul className="space-y-1.5">
                     {order.returnPayments!.map((p) => (
                       <li key={p.id} className="border border-[hsl(var(--border))] rounded-sm px-2.5 py-2 text-xs space-y-1">

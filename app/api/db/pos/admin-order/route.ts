@@ -143,6 +143,11 @@ export async function GET(req: NextRequest) {
       branchId: order.branchId,
       source: order.source,
       returnPayments: Array.isArray(order.returnPayments) ? order.returnPayments : [],
+      returnRefundProofUrls: Array.isArray(
+        (order as { returnRefundProofUrls?: unknown }).returnRefundProofUrls,
+      )
+        ? (order as { returnRefundProofUrls: string[] }).returnRefundProofUrls
+        : [],
       returnLines: Array.isArray(order.returnLines) ? order.returnLines : [],
       returnedAt: order.returnedAt,
       returnReason: order.returnReason,

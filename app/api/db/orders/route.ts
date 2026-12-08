@@ -32,6 +32,14 @@ import {
 import { syncPendingWarrantiesHolderName } from "@/lib/warranty-order-resolver"
 import { postBranchPosOrderToFbr } from "@/lib/fbr-pos-order"
 
+function returnRefundProofUrlsForSave(o: { returnRefundProofUrls?: unknown }) {
+  if (o.returnRefundProofUrls === undefined) return undefined
+  if (!Array.isArray(o.returnRefundProofUrls)) return []
+  return o.returnRefundProofUrls.filter(
+    (url): url is string => typeof url === "string" && url.trim().length > 0,
+  )
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const id = searchParams.get("id")
@@ -382,6 +390,7 @@ export async function POST(req: NextRequest) {
           returnReason: o.returnReason ?? "",
           inventoryReturnedAt: o.inventoryReturnedAt ?? null,
           returnPayments: o.returnPayments ?? [],
+          returnRefundProofUrls: returnRefundProofUrlsForSave(o),
           returnLines: o.returnLines ?? [],
           returnMerchandiseApplied: Boolean(o.returnMerchandiseApplied),
           cashbackPayments: o.cashbackPayments ?? [],
@@ -412,6 +421,7 @@ export async function POST(req: NextRequest) {
           returnReason: o.returnReason ?? "",
           inventoryReturnedAt: o.inventoryReturnedAt ?? null,
           returnPayments: o.returnPayments ?? [],
+          returnRefundProofUrls: returnRefundProofUrlsForSave(o) ?? [],
           returnLines: o.returnLines ?? [],
           returnMerchandiseApplied: Boolean(o.returnMerchandiseApplied),
           cashbackPayments: o.cashbackPayments ?? [],

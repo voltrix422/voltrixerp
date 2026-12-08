@@ -237,6 +237,7 @@ export type PosAdminOrderDetail = {
       createdAt: string
       createdBy: string
     }>
+    returnRefundProofUrls?: string[]
     returnLines: unknown[]
     returnedAt?: string | null
     returnReason?: string | null

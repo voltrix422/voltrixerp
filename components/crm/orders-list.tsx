@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
-import { getOrders, saveOrder, deleteOrder, generateOrderNumber, getOrderPaymentProofUrls, getPaymentSubmissionStatus, getProofOnlyPayments, canCapturePaymentsForOrder, canShowOrderInvoiceActions, orderHasInvoiceDetails, getOrderAmountPaid, getOrderCreditBalance, getOrderReturnAmount, getOrderCashbackAmount, getOrderCashbackPaymentProofUrls, getOrderNetSalesValue, getOrderReturnPaymentProofUrls, hasOutstandingCredit, isOrderOnCredit, isOrderReturned, orderHasAnyReturns, orderHasCashback, getReturnedLinesSummary, getItemOriginalQty, getItemRemainingReturnableQty, canReturnOrder, canAddReturnPayment, canAddCashback, isPaymentDeletable, isReturnPaymentDeletable, isCashbackDeletable, isProofOnlyPayment, type Order, type OrderItem } from "@/lib/orders"
+import { getOrders, saveOrder, deleteOrder, generateOrderNumber, getOrderPaymentProofUrls, getPaymentSubmissionStatus, getProofOnlyPayments, canCapturePaymentsForOrder, canShowOrderInvoiceActions, orderHasInvoiceDetails, getOrderAmountPaid, getOrderCreditBalance, getOrderReturnAmount, getOrderCashbackAmount, getOrderCashbackPaymentProofUrls, getOrderNetSalesValue, getOrderReturnPaymentProofUrls, getOrderReturnRefundProofUrls, hasOutstandingCredit, isOrderOnCredit, isOrderReturned, orderHasAnyReturns, orderHasCashback, getReturnedLinesSummary, getItemOriginalQty, getItemRemainingReturnableQty, canReturnOrder, canAddReturnPayment, canAddCashback, isPaymentDeletable, isReturnPaymentDeletable, isCashbackDeletable, isProofOnlyPayment, type Order, type OrderItem } from "@/lib/orders"
 import { subscribeErpLive } from "@/lib/erp-live-sync"
 import { isBranchPosOrderHiddenFromErp } from "@/lib/branch-pos"
 import { OrderStatusBadge } from "@/components/crm/order-status-badge"
@@ -21,7 +21,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { useToast } from "@/components/ui/toast"
-import { Plus, X, Trash2, ShoppingCart, FileText, Download, Eye, DollarSign, Edit, Loader2, RotateCcw, Gift, Shield, PlayCircle, SlidersHorizontal, ChevronDown } from "lucide-react"
+import { Plus, X, Trash2, ShoppingCart, FileText, Download, Eye, DollarSign, Edit, Loader2, RotateCcw, Gift, Shield, PlayCircle, SlidersHorizontal, ChevronDown, Paperclip } from "lucide-react"
+import { uploadFiles } from "@/lib/upload"
 import { CrmExcelExportButton } from "@/components/crm/crm-excel-export-button"
 import { downloadOrdersExcel } from "@/lib/crm-excel-export"
 import { ClientExcludePicker, ClientLedgerPicker, ClientLedgerSummary } from "@/components/crm/client-ledger-panel"
@@ -1537,6 +1538,8 @@ function OrderDetail({
   const [showStartWarrantiesConfirm, setShowStartWarrantiesConfirm] = useState(false)
   const [startingWarranties, setStartingWarranties] = useState(false)
   const [warrantyStartResult, setWarrantyStartResult] = useState<string | null>(null)
+  const [attachingRefundProof, setAttachingRefundProof] = useState(false)
+  const { toast } = useToast()
 
   useEffect(() => {
     setDetailOrder(order)
@@ -1616,6 +1619,45 @@ function OrderDetail({
   const cashbackAmount = getOrderCashbackAmount(detailOrder)
   const cashbackFromOrder = getOrderCashbackAmount(detailOrder, "order")
   const cashbackOther = getOrderCashbackAmount(detailOrder, "other")
+  const refundProofUrls = getOrderReturnRefundProofUrls(detailOrder)
+
+  async function persistRefundProofUrls(next: string[]) {
+    const updated: Order = { ...detailOrder, returnRefundProofUrls: next }
+    const saved = await saveOrder(updated)
+    setDetailOrder(saved)
+    onUpdate(saved)
+  }
+
+  async function handleAttachRefundProofs(files: FileList | null) {
+    if (!files?.length || !canManageReturnPayments) return
+    setAttachingRefundProof(true)
+    try {
+      const uploaded = await uploadFiles(Array.from(files), "payment-proofs")
+      await persistRefundProofUrls([...refundProofUrls, ...uploaded])
+      toast({ type: "success", title: "Refund proof attached" })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Could not attach screenshot",
+        message: err instanceof Error ? err.message : undefined,
+      })
+    } finally {
+      setAttachingRefundProof(false)
+    }
+  }
+
+  async function handleRemoveRefundProof(url: string) {
+    if (!canManageReturnPayments) return
+    try {
+      await persistRefundProofUrls(refundProofUrls.filter((u) => u !== url))
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Could not remove attachment",
+        message: err instanceof Error ? err.message : undefined,
+      })
+    }
+  }
 
   async function handleSaveWarrantyHolder() {
     const nextName = warrantyHolderDraft.trim()
@@ -2063,6 +2105,51 @@ function OrderDetail({
                   <p className="mt-0.5 font-medium">
                     PKR {returnAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {refundProofUrls.map((url, idx) => (
+                      <span key={`${url}-${idx}`} className="inline-flex items-center gap-1">
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline text-orange-700 dark:text-orange-300 text-[10px]"
+                        >
+                          {refundProofUrls.length > 1 ? `Screenshot ${idx + 1}` : "View screenshot"}
+                        </a>
+                        {canManageReturnPayments && (
+                          <button
+                            type="button"
+                            className="text-orange-700/70 hover:text-red-600 cursor-pointer"
+                            title="Remove attachment"
+                            onClick={() => void handleRemoveRefundProof(url)}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                    {canManageReturnPayments && (
+                      <label className="inline-flex items-center gap-1 text-[10px] font-medium text-orange-800 dark:text-orange-200 cursor-pointer hover:underline">
+                        {attachingRefundProof ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Paperclip className="h-3 w-3" />
+                        )}
+                        {attachingRefundProof ? "Uploading…" : "Attach screenshot"}
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          multiple
+                          className="hidden"
+                          disabled={attachingRefundProof}
+                          onChange={(e) => {
+                            void handleAttachRefundProofs(e.target.files)
+                            e.target.value = ""
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
                 <div className="col-span-2">
                   <p className="font-bold uppercase text-[10px]">Stock</p>
