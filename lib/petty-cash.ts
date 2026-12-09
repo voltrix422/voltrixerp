@@ -18,6 +18,7 @@ export interface PettyCashAllocation {
   reviewedBy?: string
   reviewedAt?: string
   reviewNotes?: string
+  statusResetCount?: number
   settlements?: PettyCashSettlement[]
 }
 
@@ -64,6 +65,7 @@ export interface PettyCashReceipt {
   reviewedBy?: string
   reviewedAt?: string
   reviewNotes?: string
+  statusResetCount?: number
   /** Set on list API when proof exists but blob is omitted for performance */
   hasReceiptProof?: boolean
 }

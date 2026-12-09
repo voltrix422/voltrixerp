@@ -1202,6 +1202,8 @@ model ErpPettyCashAllocation {
   reviewedBy    String?  @map("reviewed_by")
   reviewedAt    DateTime? @map("reviewed_at")
   reviewNotes   String?  @map("review_notes")
+  /** How many times status was sent back to pending. */
+  statusResetCount Int    @default(0) @map("status_reset_count")
 
   @@index([referenceNumber])
   @@map("erp_petty_cash_allocations")
@@ -1222,6 +1224,7 @@ model ErpPettyCashReceipt {
   reviewedBy        String?  @map("reviewed_by")
   reviewedAt        DateTime? @map("reviewed_at")
   reviewNotes       String?  @map("review_notes")
+  statusResetCount  Int      @default(0) @map("status_reset_count")
 
   @@index([category])
   @@map("erp_petty_cash_receipts")

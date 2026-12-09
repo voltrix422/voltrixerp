@@ -34,6 +34,7 @@ const ALLOCATION_LIST_SELECT = {
   reviewedBy: true,
   reviewedAt: true,
   reviewNotes: true,
+  statusResetCount: true,
 } as const
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -269,20 +270,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       const before = await prisma.erpPettyCashAllocation.findUnique({ where: { id } })
+      const resettingToPending =
+        status === "pending" &&
+        !!before &&
+        before.status !== "pending"
 
       const allocation = await prisma.erpPettyCashAllocation.update({
         where: { id },
         data: {
           status,
-          settledAt: settledAt ? new Date(settledAt) : undefined,
+          settledAt: status === "pending" ? null : settledAt ? new Date(settledAt) : undefined,
           amount: amount !== undefined ? parseFloat(amount) : undefined,
           payoutMethod,
           paymentProof: paymentProof === undefined ? undefined : paymentProof,
           paymentProofName: paymentProofName === undefined ? undefined : paymentProofName,
           notes,
-          reviewedBy,
-          reviewedAt: reviewedAt ? new Date(reviewedAt) : undefined,
-          reviewNotes,
+          reviewedBy: status === "pending" && resettingToPending ? null : reviewedBy,
+          reviewedAt: status === "pending" && resettingToPending ? null : reviewedAt ? new Date(reviewedAt) : undefined,
+          reviewNotes: status === "pending" && resettingToPending ? null : reviewNotes,
+          statusResetCount: resettingToPending
+            ? (before.statusResetCount || 0) + 1
+            : undefined,
         }
       })
 
@@ -291,6 +299,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
       if (before && before.status === 'pending' && status === 'rejected') {
         void notifyOnPettyCashReviewed(before.employeeId, false, 'allocation')
+      }
+      if (resettingToPending) {
+        void notifyOnPettyCashPending(
+          before.employeeName,
+          before.amount,
+          before.purpose,
+          "allocation",
+        )
       }
 
       return res.status(200).json(allocation)

@@ -32,7 +32,21 @@ import { PettyCashPayOwed } from "./petty-cash-pay-owed"
 import { PettyCashApprovalForm } from "./petty-cash-approval"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { X, Plus, Receipt, CheckCircle, XCircle, FileText, DollarSign, Calendar, Target, Trash2, Clock, Banknote } from "lucide-react"
+import { X, Plus, Receipt, CheckCircle, XCircle, FileText, DollarSign, Calendar, Target, Trash2, Clock, Banknote, RotateCcw } from "lucide-react"
+
+function StatusResetBadge({ count }: { count?: number }) {
+  const n = Number(count) || 0
+  if (n <= 0) return null
+  return (
+    <span
+      title={`Reset to pending ${n} time${n === 1 ? "" : "s"}`}
+      className="inline-flex items-center gap-0.5 h-5 px-1.5 rounded-full bg-[#ff9f0a]/15 text-[#9a6700] text-[10px] font-semibold tabular-nums"
+    >
+      <RotateCcw className="h-3 w-3" />
+      {n}
+    </span>
+  )
+}
 
 interface PettyCashAllocationDetailProps {
   allocation: PettyCashAllocation
@@ -64,6 +78,8 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
   const [showTopUp, setShowTopUp] = useState(false)
   const [showPayOwed, setShowPayOwed] = useState(false)
   const [showApproveRequest, setShowApproveRequest] = useState(false)
+  const [resetConfirm, setResetConfirm] = useState<"allocation" | PettyCashReceipt | null>(null)
+  const [resetting, setResetting] = useState(false)
 
   useEffect(() => {
     loadReceipts()
@@ -291,9 +307,36 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
   const canReopen = canManagePettyCash && allocation.status === "settled"
   const canApproveCashRequest =
     canManagePettyCash && allocation.status === "pending" && !isPersonal
+  const canResetAllocation =
+    canManagePettyCash &&
+    !isPersonal &&
+    (allocation.status === "active" || allocation.status === "rejected")
   const pendingReceipts = receipts.filter(r => r.status === "pending")
   const isImage = (value?: string) => !!value && (value.startsWith("data:image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(value))
   const isPdf = (value?: string) => !!value && (value.startsWith("data:application/pdf") || /\.pdf$/i.test(value))
+
+  async function handleResetAllocationToPending() {
+    setResetting(true)
+    try {
+      await updatePettyCashAllocationStatus(allocation.id, "pending")
+      toast({
+        title: "Reset to pending",
+        message: "Allocation is awaiting approval again. It is not approved and not rejected.",
+        type: "success",
+      })
+      setResetConfirm(null)
+      onUpdate()
+    } catch (error) {
+      console.error("Error resetting allocation status:", error)
+      toast({
+        title: "Error",
+        message: error instanceof Error ? error.message : "Failed to reset status",
+        type: "error",
+      })
+    } finally {
+      setResetting(false)
+    }
+  }
 
   async function handleSettleStatus(nextStatus: "settled" | "active") {
     try {
@@ -356,6 +399,17 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
                 onClick={() => handleSettleStatus("active")}
               >
                 Reopen
+              </Button>
+            )}
+            {canResetAllocation && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 text-xs"
+                onClick={() => setResetConfirm("allocation")}
+              >
+                <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                Reset to pending
               </Button>
             )}
             {canManagePettyCash && owedToEmployee && allocation.status === "active" && (
@@ -434,6 +488,7 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
                   >
                     <div className="min-w-0 space-y-1">
                       <p className="text-sm font-semibold">{receipt.description}</p>
+                      <StatusResetBadge count={receipt.statusResetCount} />
                       {receipt.category && (
                         <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{receipt.category}</p>
                       )}
@@ -561,9 +616,12 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
                   <Calendar className="h-4 w-4 text-purple-600" />
                   <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Status</p>
                 </div>
-                <Badge className={getStatusColor(allocation.status)}>
-                  {allocation.status === "settled" ? "archived" : allocation.status}
-                </Badge>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Badge className={getStatusColor(allocation.status)}>
+                    {allocation.status === "settled" ? "archived" : allocation.status}
+                  </Badge>
+                  <StatusResetBadge count={allocation.statusResetCount} />
+                </div>
                 <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-2">
                   {summary.receiptCount} receipt{summary.receiptCount === 1 ? "" : "s"} submitted
                 </p>
@@ -832,6 +890,7 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
                             <Badge className={getStatusColor(receipt.status)} variant="secondary">
                               {receipt.status}
                             </Badge>
+                            <StatusResetBadge count={receipt.statusResetCount} />
                           </div>
                           {receipt.category && (
                             <p className="text-[11px] text-[hsl(var(--muted-foreground))] mb-1">{receipt.category}</p>
@@ -905,6 +964,20 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
                               </Button>
                             </>
                           )}
+                          {canManagePettyCash && (receipt.status === "approved" || receipt.status === "rejected") && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={reviewingReceiptId === receipt.id}
+                              onClick={() => setResetConfirm(receipt)}
+                              className="h-7 text-xs cursor-pointer"
+                              title="Send back to pending approval"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                              Pending
+                            </Button>
+                          )}
                           {canManagePettyCash && (
                             <Button
                               size="sm"
@@ -926,6 +999,30 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={resetConfirm !== null}
+        title={resetConfirm === "allocation" ? "Reset allocation to pending?" : "Reset receipt to pending?"}
+        message={
+          resetConfirm === "allocation"
+            ? "This request will leave approved/rejected and go back to pending approval. It can be approved or rejected again."
+            : resetConfirm && resetConfirm !== "allocation"
+              ? `“${resetConfirm.description}” will go back to pending approval. Approved expense will no longer count until it is approved again.`
+              : ""
+        }
+        confirmText={resetting || reviewingReceiptId ? "Resetting..." : "Reset to pending"}
+        cancelText="Cancel"
+        onConfirm={() => {
+          if (resetConfirm === "allocation") {
+            void handleResetAllocationToPending()
+            return
+          }
+          if (resetConfirm) {
+            void handleReviewReceipt(resetConfirm, "pending").then(() => setResetConfirm(null))
+          }
+        }}
+        onCancel={() => !resetting && !reviewingReceiptId && setResetConfirm(null)}
+      />
 
       <ConfirmDialog
         isOpen={deleteReceiptConfirm !== null}

@@ -10,6 +10,7 @@ export type PettyCashHistoryEventType =
   | "settlement"
   | "settlement_review"
   | "closed"
+  | "status_reset"
 
 export interface PettyCashHistoryEvent {
   id: string
@@ -150,6 +151,17 @@ export function buildPettyCashHistory(
       }
     }
   })
+
+  if ((allocation.statusResetCount || 0) > 0) {
+    events.push({
+      id: `${allocation.id}-status-reset`,
+      type: "status_reset",
+      title: `Status reset to pending ×${allocation.statusResetCount}`,
+      description: "Approval was cleared so the request can be reviewed again.",
+      occurredAt: allocation.reviewedAt || allocation.allocatedAt,
+      status: allocation.status,
+    })
+  }
 
   if (allocation.settledAt) {
     events.push({

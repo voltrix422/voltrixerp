@@ -94,6 +94,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         reviewedBy: true,
         reviewedAt: true,
         reviewNotes: true,
+        statusResetCount: true,
       } as const
 
       let receipts
@@ -229,6 +230,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         where: { id },
       })
 
+      const resettingToPending =
+        status === "pending" &&
+        !!beforeReceipt &&
+        beforeReceipt.status !== "pending"
+
       const receipt = await prisma.erpPettyCashReceipt.update({
         where: { id },
         data: {
@@ -236,6 +242,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           reviewedBy: status === 'pending' ? null : reviewer.name || reviewedBy || null,
           reviewedAt: status === 'pending' ? null : new Date(),
           reviewNotes: status === 'pending' ? null : reviewNotes || null,
+          statusResetCount: resettingToPending
+            ? (beforeReceipt.statusResetCount || 0) + 1
+            : undefined,
         }
       })
 
