@@ -1006,7 +1006,7 @@ export function PettyCashAllocationDetail({ allocation, currentUser, currentUser
         message={
           resetConfirm === "allocation"
             ? "This request will leave approved/rejected and go back to pending approval. It can be approved or rejected again."
-            : resetConfirm && resetConfirm !== "allocation"
+            : resetConfirm
               ? `“${resetConfirm.description}” will go back to pending approval. Approved expense will no longer count until it is approved again.`
               : ""
         }
